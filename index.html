@@ -590,19 +590,25 @@
               <strong>Static Dossier Mode:</strong> This 24/7 research page hosts zero proprietary server code. Live custom-file uploads activate automatically when paired with a live session endpoint during technical evaluation calls.
             </div>
             <div id="liveUploadControls">
+              <div style="padding:11px 14px; background:var(--inset); border-left:2px solid var(--accent); font-size:12.8px; line-height:1.55; margin-bottom:12px; color:var(--body);">
+                <strong style="color:var(--ink);">Why two checkpoints?</strong> NS³ Canon is an <em>incremental multi-version codec</em>: in production, a team stores the <strong>Base</strong> once and shrinks every derived fine-tune (<code>LoRA</code>, <code>SFT</code>, <code>RLHF</code>) or lower-bit quantization (<code>F16/Q8_0 → Q4_K_M</code>) against it. Because this verifier is strictly <strong>zero-retention</strong> (nothing is saved on disk after verification), provide both files together so the engine can compress, bit-exact restore, verify <code>SHA-256</code>, and immediately purge both uploads.
+              </div>
               <div class="dz-grid">
                 <label id="dzBase" class="dz" for="fileBase">
                   <input id="fileBase" type="file" accept=".safetensors,.gguf" onchange="handleFileSelect('base', this.files[0])" />
-                  <div class="dz-t">1. Base Checkpoint</div>
-                  <div class="dz-s"><code>.safetensors</code> or <code>.gguf</code> (≤ <span class="maxUpMb">200</span> MB)</div>
+                  <div class="dz-t">1. Base Checkpoint (Shared Reference)</div>
+                  <div class="dz-s">Original base <code>.safetensors</code> or <code>F16/Q8_0 .gguf</code> (≤ <span class="maxUpMb">200</span> MB)</div>
                   <div id="dzBaseFile" class="dz-f hidden"></div>
                 </label>
                 <label id="dzTarget" class="dz" for="fileTarget">
                   <input id="fileTarget" type="file" accept=".safetensors,.gguf" onchange="handleFileSelect('target', this.files[0])" />
                   <div class="dz-t">2. Derived Target Checkpoint</div>
-                  <div class="dz-s">Matching container format (zero retention)</div>
+                  <div class="dz-s">Fine-tuned version or target quant (<code>Q4_K_M</code>, matching format)</div>
                   <div id="dzTargetFile" class="dz-f hidden"></div>
                 </label>
+              </div>
+              <div id="sameFileHint" class="hidden" style="margin:6px 0 10px; font-size:12.3px; color:var(--amber);">
+                Note: You selected the same file for both Base and Target (this verifies identical-file identity at ~100% reduction). Pick two distinct checkpoints (e.g., <code>Base → LoRA</code> or <code>Q8_0 → Q4_K_M</code>) to measure real version delta savings.
               </div>
             </div>
           </div>
@@ -1180,6 +1186,13 @@
     const lbl = document.getElementById(role === "base" ? "dzBaseFile" : "dzTargetFile");
     dz.classList.add("filled"); lbl.classList.remove("hidden");
     lbl.textContent = `${file.name} (${fmtBytes(file.size)})`;
+    const sameHint = document.getElementById("sameFileHint");
+    if (sameHint) {
+      const same = selectedFiles.base && selectedFiles.target
+        && selectedFiles.base.name === selectedFiles.target.name
+        && selectedFiles.base.size === selectedFiles.target.size;
+      sameHint.classList.toggle("hidden", !same);
+    }
   }
 
   function bindDropzone(id, role) {
