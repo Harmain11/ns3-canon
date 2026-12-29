@@ -1203,7 +1203,7 @@
   }
 
   async function uploadFileInChunks(sid, role, file, offsetDone, tot) {
-    const CHUNK = 4 * 1024 * 1024;
+    const CHUNK = 8 * 1024 * 1024;
     let idx = 0;
     for (let pos = 0; pos < file.size; pos += CHUNK) {
       const fd = new FormData();
@@ -1253,12 +1253,25 @@
         await uploadFileInChunks(initD.session_id, "base", fb, 0, tot);
         await uploadFileInChunks(initD.session_id, "target", ft, fb.size, tot);
         document.getElementById("uploadProgLbl").textContent = "Compressing, restoring & verifying SHA-256...";
-        const rr = await fetch(`${API_BASE}/api/run-session`, {
+        const rr = await fetch(`${API_BASE}/api/run-session-async`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ session_id: initD.session_id, profile: document.getElementById("profile").value }),
         });
-        d = await rr.json();
-        if (!rr.ok) throw new Error(d.detail || "Verification failed.");
+        const jobInit = await rr.json();
+        if (!rr.ok) throw new Error(jobInit.detail || "Verification failed.");
+        while (true) {
+          await new Promise(res => setTimeout(res, 1200));
+          const jr = await fetch(`${API_BASE}/api/job/${jobInit.job_id}`);
+          const jd = await jr.json();
+          if (!jr.ok) throw new Error(jd.detail || "Job status check failed.");
+          if (jd.status === "running") {
+            document.getElementById("uploadProgLbl").textContent = `Compressing, restoring & verifying SHA-256 (${jd.elapsed_s}s elapsed)...`;
+            continue;
+          }
+          if (jd.status === "error") throw new Error(jd.detail || "Verification failed.");
+          d = jd.result;
+          break;
+        }
         prog.classList.add("hidden");
       } else {
         const rr = await fetch(`${API_BASE}/api/run`, {
