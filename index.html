@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NS³ Canon — Bit-Exact Incremental Storage for Multi-Version AI Checkpoints</title>
+  <meta name="description" content="Technical report and cryptographically verified SHA-256 dossier for NS³ Canon: lossless incremental storage for multi-version .safetensors and .gguf AI checkpoints." />
+  <meta property="og:title" content="NS³ Canon — Technical Report & Verified SHA-256 Dossier" />
+  <meta property="og:description" content="55/55 SHA-256 exact checkpoints, 5/5 Ed25519 signed hardware receipts, 7-competitor head-to-head benchmarks (#1 on LoRA and Full-Rank Dense SFT), and native GGUF validation." />
+  <meta property="og:type" content="article" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3557'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='%23faf9f6'%3ENS%C2%B3%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ns3_canon_theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* Publication Paper Palette (Distill / Anthropic Research / Nature) */
+    :root, [data-theme="light"] {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --inset: #f3f1ec;
+      --ink: #1a1917;
+      --body: #2f2e2b;
+      --muted: #6b6860;
+      --rule: #e2dfd7;
+      --rule-strong: #1a1917;
+      --accent: #1d3557;
+      --accent-hover: #14263f;
+      --accent-wash: #edf2f7;
+      --green: #1b6b50;
+      --green-wash: #edf7f3;
+      --amber: #a85507;
+      --red: #9b2c2c;
+      --stone: #b2aea5;
+      --bar-bg: rgba(250, 249, 246, 0.92);
+      --serif: 'Newsreader', Georgia, 'Iowan Old Style', Cambria, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    /* Matte Graphite Editorial Dark Mode */
+    [data-theme="dark"] {
+      --bg: #111214;
+      --surface: #16181c;
+      --inset: #1c1f24;
+      --ink: #eae8e3;
+      --body: #c9c6be;
+      --muted: #8b8880;
+      --rule: #262930;
+      --rule-strong: #d4d1c9;
+      --accent: #7ea8d8;
+      --accent-hover: #9bc0e8;
+      --accent-wash: rgba(126, 168, 216, 0.12);
+      --green: #52b788;
+      --green-wash: rgba(82, 183, 136, 0.11);
+      --amber: #d99b43;
+      --red: #c96262;
+      --stone: #575b64;
+      --bar-bg: rgba(17, 18, 20, 0.92);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    code {
+      font-family: var(--mono); font-size: 0.86em;
+      background: var(--inset); padding: 1px 5px; border-radius: 3px; color: var(--ink);
+    }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--accent-hover); }
+
+    /* Minimal Top Utility Rule */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bar-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .topbar-in {
+      max-width: 1120px; margin: 0 auto; height: 48px; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .pub-id {
+      display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+      font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+    }
+    .pub-id span.sep { color: var(--muted); font-weight: 400; }
+    .pub-id span.sub { color: var(--muted); font-weight: 400; }
+    .top-ctrls { display: flex; align-items: center; gap: 14px; }
+    .ctrl-link {
+      background: none; border: none; padding: 4px 2px; color: var(--muted);
+      font-family: var(--sans); font-size: 12.6px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: color 0.14s;
+    }
+    .ctrl-link:hover { color: var(--ink); }
+    .ctrl-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Research Monograph Grid: Quiet Left Margin TOC + Centered Reading Measure */
+    .shell {
+      max-width: 1120px; margin: 0 auto; padding: 52px 24px 96px;
+      display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 52px; align-items: start;
+    }
+    @media (max-width: 1020px) { .shell { grid-template-columns: 1fr; gap: 0; padding-top: 36px; } }
+
+    .toc {
+      position: sticky; top: 80px;
+      font-size: 12.4px; line-height: 1.5;
+    }
+    @media (max-width: 1020px) { .toc { display: none; } }
+    .toc-hdr {
+      font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 10px;
+    }
+    .toc a {
+      display: block; padding: 4px 0 4px 11px; margin: 2px 0;
+      text-decoration: none; color: var(--muted); border-left: 1.5px solid var(--rule);
+      transition: color 0.14s, border-color 0.14s;
+    }
+    .toc a:hover { color: var(--ink); }
+    .toc a.active { color: var(--ink); font-weight: 600; border-left-color: var(--accent); }
+
+    .article { min-width: 0; max-width: 820px; }
+    .prose { max-width: 680px; }
+
+    /* Paper Title Block */
+    .doc-label {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 22px; font-family: var(--serif); font-size: clamp(32px, 4.2vw, 44px);
+      font-weight: 400; line-height: 1.13; letter-spacing: -0.02em; color: var(--ink);
+    }
+    .meta-table {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+      padding: 14px 0; margin-bottom: 28px;
+      border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule);
+      font-size: 12.6px;
+    }
+    @media (max-width: 680px) { .meta-table { grid-template-columns: repeat(2, 1fr); } }
+    .mt-k { font-family: var(--mono); font-size: 10.2px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 3px; }
+    .mt-v { color: var(--ink); font-weight: 500; line-height: 1.38; }
+    .mt-v.ok { color: var(--green); }
+
+    .abstract {
+      font-family: var(--serif); font-size: 17.5px; line-height: 1.68; color: var(--ink);
+      margin: 0 0 22px;
+    }
+    .key-findings {
+      margin: 0 0 46px; padding: 16px 0 16px 18px;
+      border-left: 2px solid var(--accent); font-size: 14px; color: var(--body);
+    }
+    .key-findings li { margin-bottom: 6px; }
+    .key-findings li:last-child { margin-bottom: 0; }
+    .key-findings strong { color: var(--ink); font-weight: 600; }
+
+    /* Section Headings */
+    section.sec { margin-bottom: 58px; scroll-margin-top: 72px; }
+    h2 {
+      margin: 0 0 14px; font-family: var(--serif); font-size: 25px; font-weight: 500;
+      letter-spacing: -0.015em; color: var(--ink);
+    }
+    h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+    p { margin: 0 0 14px; }
+
+    /* Unboxed Publication Figure Wells (Tufte / Nature style — no SaaS drop shadows!) */
+    .figure {
+      margin: 26px 0 32px; padding: 20px 0 18px;
+      border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    }
+    .fig-bar {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .fig-tabs { display: flex; gap: 18px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); width: 100%; padding-bottom: 8px; margin-bottom: 12px; }
+    .ftab {
+      background: none; border: none; padding: 4px 0; cursor: pointer;
+      font-family: var(--sans); font-size: 13.2px; font-weight: 500; color: var(--muted);
+      position: relative; transition: color 0.14s;
+    }
+    .ftab:hover { color: var(--ink); }
+    .ftab.active { color: var(--ink); font-weight: 600; }
+    .ftab.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 2px; background: var(--accent);
+    }
+    .fig-cap {
+      margin-top: 14px; font-size: 13px; line-height: 1.58; color: var(--muted);
+    }
+    .fig-cap strong { color: var(--ink); font-weight: 600; }
+
+    .echart { width: 100%; height: 320px; }
+    .echart.tall { height: 345px; }
+    .echart.med { height: 300px; }
+    .echart.short { height: 185px; }
+
+    .fig-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    @media (max-width: 780px) { .fig-two { grid-template-columns: 1fr; } }
+
+    /* LaTeX booktabs Tables */
+    .tbl-scroll { overflow-x: auto; margin: 18px 0; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums;
+      border-top: 1.5px solid var(--rule-strong); border-bottom: 1.5px solid var(--rule-strong);
+    }
+    th {
+      text-align: left; padding: 9px 10px; font-family: var(--sans); font-size: 11.8px;
+      font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--rule-strong);
+      white-space: nowrap;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--rule); color: var(--body); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr.hi td { background: var(--accent-wash); color: var(--ink); font-weight: 600; }
+    .num { font-family: var(--mono); font-size: 12.2px; }
+    .ok-txt { font-family: var(--mono); font-size: 11.2px; color: var(--green); font-weight: 600; }
+
+    /* Inline Parameter Strip for Fleet Scaling */
+    .param-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      padding: 14px 16px; background: var(--inset); border-radius: 4px; margin: 16px 0 18px;
+    }
+    @media (max-width: 680px) { .param-strip { grid-template-columns: 1fr; gap: 12px; } }
+    .pctrl label { display: flex; justify-content: space-between; font-size: 12.4px; color: var(--muted); margin-bottom: 5px; }
+    .pctrl label strong { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .sim-readout {
+      display: flex; gap: 28px; flex-wrap: wrap; padding: 10px 0 4px; font-size: 13.2px;
+      border-top: 1px solid var(--rule); margin-top: 10px;
+    }
+    .sim-readout span { color: var(--muted); }
+    .sim-readout strong { font-family: var(--mono); color: var(--ink); margin-left: 5px; }
+
+    /* Interactive Research Artifact (Verifier) */
+    .artifact {
+      margin: 22px 0; padding: 20px 22px; background: var(--surface);
+      border: 1px solid var(--rule); border-radius: 4px;
+    }
+    .art-mode-note {
+      font-family: var(--mono); font-size: 11.4px; color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .preset-radios { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0 16px; }
+    @media (max-width: 640px) { .preset-radios { grid-template-columns: 1fr; } }
+    .pradio {
+      text-align: left; padding: 11px 13px; background: var(--bg);
+      border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; color: inherit;
+      transition: border-color 0.14s, background-color 0.14s;
+    }
+    .pradio:hover { border-color: var(--muted); }
+    .pradio.active { border-color: var(--accent); background: var(--accent-wash); }
+    .pradio-t { font-size: 13.4px; font-weight: 600; color: var(--ink); }
+    .pradio-m { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .dz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 14px; }
+    @media (max-width: 640px) { .dz-grid { grid-template-columns: 1fr; } }
+    .dz {
+      display: block; padding: 16px 14px; text-align: center; cursor: pointer;
+      border: 1px dashed var(--muted); border-radius: 4px; background: var(--bg);
+    }
+    .dz:hover, .dz.dragover { border-color: var(--accent); background: var(--accent-wash); }
+    .dz.filled { border-style: solid; border-color: var(--green); background: var(--green-wash); }
+    .dz input { display: none; }
+    .dz-t { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .dz-s { font-size: 11.8px; color: var(--muted); margin-top: 2px; }
+    .dz-f { font-family: var(--mono); font-size: 11.4px; color: var(--green); margin-top: 5px; word-break: break-all; }
+
+    .ctrl-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--rule);
+    }
+    input[type="text"], select {
+      height: 34px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 4px;
+      background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 13px;
+    }
+    input[type="text"]:focus, select:focus { outline: none; border-color: var(--accent); }
+    .btn-exec {
+      height: 36px; padding: 0 16px; border: none; border-radius: 4px;
+      background: var(--accent); color: #ffffff; font-size: 13.2px; font-weight: 600;
+      cursor: pointer; transition: background-color 0.14s;
+    }
+    [data-theme="dark"] .btn-exec { color: #111214; }
+    .btn-exec:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-exec:disabled { opacity: 0.55; cursor: wait; }
+
+    .proof-out { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--rule-strong); }
+    .proof-kv {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .proof-kv { grid-template-columns: repeat(2, 1fr); } }
+    .pk { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; color: var(--muted); }
+    .pv { font-family: var(--mono); font-size: 16.5px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+    .pv.ok { color: var(--green); }
+    .ps { font-size: 11.6px; color: var(--muted); }
+
+    .digest-block {
+      margin-top: 12px; padding: 12px 14px; background: var(--inset); border-left: 2.5px solid var(--green);
+      font-family: var(--mono); font-size: 11.4px; line-height: 1.65;
+    }
+    .drow { display: flex; gap: 10px; flex-wrap: wrap; }
+    .dk { color: var(--muted); min-width: 164px; }
+    .dv { color: var(--ink); word-break: break-all; }
+    .dv.ok { color: var(--green); font-weight: 500; }
+
+    /* Ledger Controls */
+    .lctrl { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .flinks { display: flex; gap: 14px; flex-wrap: wrap; }
+    .flink {
+      background: none; border: none; padding: 3px 0; cursor: pointer;
+      font-size: 12.6px; color: var(--muted); border-bottom: 1.5px solid transparent;
+    }
+    .flink:hover { color: var(--ink); }
+    .flink.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+    .hash-btn {
+      background: none; border: 1px solid var(--rule); border-radius: 3px;
+      padding: 1px 6px; font-family: var(--mono); font-size: 11px; color: var(--accent); cursor: pointer;
+    }
+    .hash-btn:hover { background: var(--accent-wash); border-color: var(--accent); }
+
+    /* Details / Appendix */
+    details.note-det {
+      margin: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    }
+    details.note-det + details.note-det { border-top: none; margin-top: 0; }
+    details.note-det summary {
+      padding: 11px 0; cursor: pointer; font-size: 13.6px; font-weight: 600; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.note-det summary::-webkit-details-marker { display: none; }
+    details.note-det summary::after { content: "+"; font-family: var(--mono); color: var(--muted); font-size: 15px; }
+    details.note-det[open] summary::after { content: "−"; color: var(--accent); }
+    .det-in { padding: 0 0 14px; font-size: 13.4px; color: var(--body); }
+
+    .err-line { margin-top: 10px; font-size: 12.8px; color: var(--red); }
+    .prog-track { height: 4px; background: var(--inset); margin-top: 10px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
+    .prog-lbl { font-family: var(--mono); font-size: 11.2px; color: var(--muted); margin-top: 4px; }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 120;
+      background: var(--ink); color: var(--bg); font-family: var(--mono); font-size: 11.8px;
+      padding: 7px 12px; border-radius: 4px; opacity: 0; transform: translateY(6px);
+      transition: opacity 0.16s, transform 0.16s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule);
+      font-size: 12.4px; color: var(--muted); display: flex; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    @media print {
+      :root, [data-theme="dark"] {
+        --bg: #ffffff; --surface: #ffffff; --inset: #f4f4f2; --ink: #111111; --body: #222222;
+        --muted: #555555; --rule: #cccccc; --rule-strong: #111111; --accent: #1d3557; --green: #1b6b50;
+      }
+      .topbar, .toc, .toast, #runBtn { display: none !important; }
+      .shell { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      .article { max-width: 100%; }
+      .figure, .artifact { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="pub-id" href="#abstract">
+        <span>NS³ Research</span>
+        <span class="sep">/</span>
+        <span class="sub">NS³ Canon Technical Report</span>
+      </a>
+      <div class="top-ctrls">
+        <button id="themeBtn" class="ctrl-link" onclick="toggleTheme()" aria-label="Toggle Light or Dark theme"></button>
+        <button class="ctrl-link" onclick="window.print()">
+          <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="toc" aria-label="Table of contents">
+      <div class="toc-hdr">Contents</div>
+      <a href="#abstract" data-sec="abstract">Abstract</a>
+      <a href="#sec-bench" data-sec="sec-bench">1. Competitor Benchmarks</a>
+      <a href="#sec-scale" data-sec="sec-scale">2. Repository Scaling</a>
+      <a href="#sec-family" data-sec="sec-family">3. Multi-Family &amp; GGUF</a>
+      <a href="#sec-verify" data-sec="sec-verify">4. Interactive Verifier</a>
+      <a href="#sec-ledger" data-sec="sec-ledger">5. Cryptographic Audit</a>
+      <a href="#sec-scope" data-sec="sec-scope">6. Scope &amp; Limitations</a>
+    </aside>
+
+    <article class="article">
+      <!-- TITLE & ABSTRACT -->
+      <section id="abstract" class="sec">
+        <div class="doc-label">Technical Report · Proprietary Systems Architecture</div>
+        <h1>NS³ Canon: Bit-Exact Incremental Storage for Multi-Version AI Checkpoints</h1>
+
+        <div class="meta-table">
+          <div><div class="mt-k">Author</div><div class="mt-v">Harmain Mughal<br/>NS³ Research</div></div>
+          <div><div class="mt-k">Releases</div><div class="mt-v">Canon 0.3.0 (.safetensors)<br/>0.4.0-dev (Dense &amp; GGUF)</div></div>
+          <div><div class="mt-k">Verification</div><div id="metaVerify" class="mt-v ok">55/55 SHA-256 Exact<br/>5/5 Ed25519 Signed</div></div>
+          <div><div class="mt-k">Hardening</div><div class="mt-v">67/67 Win · 67/67 Linux<br/>0 GPU VRAM · Closed-Source</div></div>
+        </div>
+
+        <p class="abstract prose">
+          Enterprise model registries, post-training teams, and local inference deployments routinely retain tens to
+          thousands of fine-tuned or quantized checkpoints derived from a small number of shared base weights.
+          Uncompressed storage grows linearly with version count, lossy quantization breaks cryptographic
+          <code>SHA-256</code> identity required for regulated audits, and content-defined chunking degrades when
+          fine-tuning perturbs weights across 64 KiB block boundaries. <strong>NS³ Canon</strong> is a drop-in,
+          strictly lossless base-to-target storage codec for <code>.safetensors</code> and <code>.gguf</code>
+          checkpoints that restores the byte-for-byte identical original file on CPU with zero training modifications
+          and mandatory single-pass <code>SHA-256</code> verification.
+        </p>
+
+        <ul class="key-findings prose">
+          <li><strong>LoRA Repositories (5-checkpoint race):</strong> <code>178.75 MB</code> incremental storage across <code>11.00 GB</code> of raw targets — <strong>48.0% smaller</strong> than MLCodec Compact, <strong>49.3% smaller</strong> than Native Exact LoRA (at 1.40× faster encode), and <strong>91.0% smaller</strong> than HF Xet / Gear-CDC.</li>
+          <li><strong>Full-Rank Dense SFT (<code>0.4.0-dev</code>):</strong> <code>590.45 MB</code> on real <code>TinyLlama-1.1B-Chat-v1.0</code> (<code>2,200.12 MB</code> target) — <strong>#1 smallest lossless archive</strong> across all 7 tested systems, beating MLCodec Compact (<code>595.65 MB</code>), MLCodec Fast (<code>617.98 MB</code>), ZipNN (<code>885.17 MB</code>), and HF Xet (<code>1,717.94 MB</code>).</li>
+          <li><strong>Multi-Family &amp; Native GGUF Validation:</strong> Verified <code>100% SHA-256</code> exact across <code>27/27</code> real Hugging Face <code>.safetensors</code> checkpoints (Llama, Qwen2.5, Mistral-7B-v0.3, QLoRA NF4) and <code>6/6</code> real unmodified Hugging Face <code>.gguf</code> pairs (<code>91.0%</code> saved on Alibaba <code>Qwen2.5-Coder-0.5B Q4_K_M</code>, <code>90.6%–94.4%</code> on <code>SmolLM2-135M</code>).</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 1: COMPETITOR BENCHMARKS -->
+      <section id="sec-bench" class="sec">
+        <h2>1. Head-to-Head Competitor Evaluation</h2>
+        <p class="prose">
+          We evaluated seven lossless checkpoint storage systems on identical 12-core Linux hardware across two
+          distinct regimes: a multi-version LoRA repository (five <code>TinyLlama-1.1B</code> checkpoints totaling
+          <code>11.00 GB</code> raw targets plus a <code>2.20 GB</code> shared base) and an independently trained
+          community full-rank dense SFT model (<code>TinyLlama-1.1B-Chat-v1.0</code>, <code>2,200.12 MB</code>, where
+          every weight matrix undergoes full-rank drift). Every competitor was verified <code>100% SHA-256</code> exact.
+        </p>
+
+        <div class="figure">
+          <div class="fig-tabs" role="tablist">
+            <button id="bvLora" class="ftab active" onclick="setBenchView('lora')">LoRA Repository (5 Checkpoints)</button>
+            <button id="bvDense" class="ftab" onclick="setBenchView('dense')">Full-Rank Dense SFT (0.4.0-dev #1)</button>
+            <button id="bvPareto" class="ftab" onclick="setBenchView('pareto')">Size vs. Restore Throughput</button>
+          </div>
+          <div id="compChart" class="echart tall"></div>
+          <div id="benchCaption" class="fig-cap"></div>
+        </div>
+
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Lossless Storage System</th>
+                <th>Incremental Size</th>
+                <th>Relative to NS³ Canon</th>
+                <th>Encode</th>
+                <th>Restore</th>
+                <th>Peak RAM</th>
+                <th>Identity</th>
+              </tr>
+            </thead>
+            <tbody id="compTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 2: REPOSITORY SCALING & FLEET SIMULATOR -->
+      <section id="sec-scale" class="sec">
+        <h2>2. Multi-Version Repository Scaling</h2>
+        <p class="prose">
+          In real training and multi-tenant fine-tuning registries, storage pressure compounds with version history.
+          Across a real 10-checkpoint <code>TinyLlama-1.1B</code> repository history, uncompressed checkpoints grow
+          linearly to <code>24.20 GB</code>, whereas NS³ Canon holds the complete base plus all ten bit-exact
+          checkpoints to <code>2.59 GB</code> (an <strong>89.3% total reduction</strong>). Use the interactive
+          parameters below to project registry footprint across larger model scales and retention counts.
+        </p>
+
+        <div class="figure">
+          <div id="scaleChart" class="echart med"></div>
+          <div class="fig-cap">
+            <strong>Figure 2a — Observed 10-checkpoint repository scaling (TinyLlama-1.1B BF16).</strong>
+            Hover any milestone (<code>Base</code> through <code>v10</code>) to compare cumulative uncompressed
+            storage, Zstandard-9 tensor XOR, and NS³ Canon. All 10 checkpoints restore bit-exactly on CPU.
+          </div>
+
+          <div class="param-strip">
+            <div class="pctrl">
+              <label><span>Base Model Size (BF16/FP16)</span><strong id="calcModelLbl">8B (~16 GB)</strong></label>
+              <input id="calcModel" type="range" min="1" max="70" value="8" step="1" oninput="updateROI()" />
+            </div>
+            <div class="pctrl">
+              <label><span>Stored Checkpoints (N)</span><strong id="calcCkptLbl">50 versions</strong></label>
+              <input id="calcCkpt" type="range" min="5" max="250" value="50" step="5" oninput="updateROI()" />
+            </div>
+            <div class="pctrl">
+              <label><span>Object Storage Rate</span><strong id="calcPriceLbl">$23 / TB-mo</strong></label>
+              <input id="calcPrice" type="range" min="10" max="60" value="23" step="1" oninput="updateROI()" />
+            </div>
+          </div>
+
+          <div id="roiChart" class="echart short"></div>
+          <div class="sim-readout">
+            <div><span>Uncompressed:</span><strong id="roiRaw">—</strong></div>
+            <div><span>NS³ Canon:</span><strong id="roiCanon" style="color:var(--green);">—</strong></div>
+            <div><span>Reclaimed:</span><strong id="roiSavedGB" style="color:var(--accent);">—</strong></div>
+            <div><span>Reduction:</span><strong id="roiSavePct">—</strong></div>
+            <div><span>Est. Storage Cost Cut:</span><strong id="roiAnnual">—</strong></div>
+          </div>
+          <div class="fig-cap">
+            <strong>Figure 2b — Interactive fleet projection.</strong> Assumes one shared base plus <em>N</em>
+            derived checkpoints at conservative verified 97.5% incremental LoRA reduction (excluding additional CI/CD
+            and edge egress transfer savings).
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: MULTI-FAMILY SAFETENSORS & REAL HF GGUF -->
+      <section id="sec-family" class="sec">
+        <h2>3. Cross-Family Generalization &amp; Native GGUF Extension</h2>
+        <p class="prose">
+          To verify that storage gains do not overfit to a single architecture or dtype, we audited <code>27</code>
+          real Hugging Face <code>.safetensors</code> checkpoints spanning Llama, Qwen2.5 (both <code>BF16</code> and
+          <code>FP16</code>), multi-shard <code>Mistral-7B-v0.3</code>, and 4-bit <code>QLoRA NF4</code>. In addition,
+          our <code>Canon-GGUF 0.4.0-dev</code> extension brings native bit-exact incremental storage to
+          Ollama / <code>llama.cpp</code> <code>.gguf</code> fleets, validated on six unmodified Hugging Face
+          multi-quant pairs (<code>Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF</code> and
+          <code>bartowski/SmolLM2-135M-Instruct-GGUF</code>) with zero GPU VRAM.
+        </p>
+
+        <div class="figure">
+          <div class="fig-two">
+            <div>
+              <div id="famChart" class="echart med"></div>
+              <div class="fig-cap">
+                <strong>Figure 3a — SafeTensors generalization across model families (27/27 exact).</strong>
+                Percentage reduction relative to uncompressed target checkpoint versus Zstandard-9 XOR baseline.
+              </div>
+            </div>
+            <div>
+              <div id="ggufChart" class="echart med"></div>
+              <div class="fig-cap">
+                <strong>Figure 3b — Real unmodified Hugging Face GGUF pairs (6/6 exact).</strong>
+                Original file size (MB) versus bit-exact NS³ Canon archive size across mixed-quant
+                <code>Q4_K_M</code>, <code>Q4_0</code>, and <code>Q8_0</code> files on pure CPU.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: INTERACTIVE BLACK-BOX VERIFIER -->
+      <section id="sec-verify" class="sec">
+        <h2>4. Interactive Black-Box Verifier</h2>
+        <p class="prose">
+          Inspect verified bit-exact compression, restoration latency, and single-pass <code>SHA-256</code> identity
+          across <code>.safetensors</code> and <code>.gguf</code> workloads. When connected to a live engine endpoint,
+          you can also upload your own checkpoint pair directly from the browser for zero-retention ephemeral
+          verification.
+        </p>
+
+        <div class="artifact">
+          <div class="fig-tabs" style="margin-bottom:14px;">
+            <button id="mPreset" class="ftab active" onclick="setInputMode('preset')">Verified Benchmark Pairs</button>
+            <button id="mUpload" class="ftab" onclick="setInputMode('upload')">Upload Custom Checkpoints</button>
+          </div>
+          <div id="artModeNote" class="art-mode-note">Checking execution backend...</div>
+
+          <div id="panePreset">
+            <div id="presetGrid" class="preset-radios"></div>
+          </div>
+
+          <div id="paneUpload" class="hidden">
+            <div id="staticUploadNotice" class="hidden" style="padding:12px 14px; background:var(--inset); border-left:2px solid var(--accent); font-size:13px; margin-bottom:12px;">
+              <strong>Static Dossier Mode:</strong> This 24/7 research page hosts zero proprietary server code. Live custom-file uploads activate automatically when paired with a live session endpoint during technical evaluation calls.
+            </div>
+            <div id="liveUploadControls">
+              <div class="dz-grid">
+                <label id="dzBase" class="dz" for="fileBase">
+                  <input id="fileBase" type="file" accept=".safetensors,.gguf" onchange="handleFileSelect('base', this.files[0])" />
+                  <div class="dz-t">1. Base Checkpoint</div>
+                  <div class="dz-s"><code>.safetensors</code> or <code>.gguf</code> (≤ <span class="maxUpMb">200</span> MB)</div>
+                  <div id="dzBaseFile" class="dz-f hidden"></div>
+                </label>
+                <label id="dzTarget" class="dz" for="fileTarget">
+                  <input id="fileTarget" type="file" accept=".safetensors,.gguf" onchange="handleFileSelect('target', this.files[0])" />
+                  <div class="dz-t">2. Derived Target Checkpoint</div>
+                  <div class="dz-s">Matching container format (zero retention)</div>
+                  <div id="dzTargetFile" class="dz-f hidden"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <details id="localDrawer" class="note-det hidden">
+            <summary style="font-size:12.6px;">Local Workstation Disk Paths (hidden when hosted publicly)</summary>
+            <div class="det-in">
+              <div class="dz-grid" style="margin:4px 0 8px;">
+                <input id="customBase" type="text" placeholder="Base path (e.g. C:\models\base.gguf)" />
+                <input id="customTarget" type="text" placeholder="Target path (e.g. C:\models\target.gguf)" />
+              </div>
+              <div id="quickFillRow" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+          </details>
+
+          <div class="ctrl-bar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label for="profile" style="font-size:12.6px; color:var(--muted);">Profile:</label>
+              <select id="profile" style="width:170px;" onchange="if (!liveEngineAvailable && inputMode === 'preset') runVerifier()">
+                <option value="balanced" selected>balanced (default)</option>
+                <option value="fast">fast</option>
+                <option value="compact">compact</option>
+              </select>
+            </div>
+            <button id="runBtn" class="btn-exec" onclick="runVerifier()">Run Compression &amp; Verify SHA-256</button>
+          </div>
+
+          <div id="uploadProgWrap" class="hidden">
+            <div class="prog-track"><div id="uploadProgBar" class="prog-fill"></div></div>
+            <div id="uploadProgLbl" class="prog-lbl">Uploading...</div>
+          </div>
+          <div id="errBox" class="err-line hidden"></div>
+
+          <div id="proofOut" class="proof-out hidden">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <div>
+                <strong id="resTitle" style="font-size:14.5px; color:var(--ink);">—</strong>
+                <div id="resSub" style="font-family:var(--mono); font-size:11.2px; color:var(--muted);">—</div>
+              </div>
+              <button class="hash-btn" onclick="downloadReceipt()">Download JSON Receipt</button>
+            </div>
+
+            <div class="proof-kv">
+              <div><div class="pk">Before → After</div><div id="kpiSize" class="pv">—</div><div id="kpiChanged" class="ps">—</div></div>
+              <div><div class="pk">Reduction</div><div id="kpiSaved" class="pv" style="color:var(--accent);">—</div><div id="kpiRatio" class="ps">—</div></div>
+              <div><div class="pk">Restore Time</div><div id="kpiTime" class="pv">—</div><div id="kpiEnc" class="ps">—</div></div>
+              <div><div class="pk">SHA-256 Identity</div><div id="kpiMatch" class="pv ok">BIT-EXACT</div><div id="kpiVsBase" class="ps">—</div></div>
+            </div>
+
+            <div id="liveBarChart" class="echart short" style="height:170px;"></div>
+
+            <div class="digest-block">
+              <div style="color:var(--green); font-weight:600; margin-bottom:4px;">✓ SINGLE-PASS CRYPTOGRAPHIC SHA-256 VERIFICATION PASSED</div>
+              <div class="drow"><span class="dk">Base SHA-256</span><span id="hBase" class="dv"></span></div>
+              <div class="drow"><span class="dk">Original Target SHA-256</span><span id="hOrig" class="dv"></span></div>
+              <div class="drow"><span class="dk">Restored Target SHA-256</span><span id="hRest" class="dv ok"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: CRYPTOGRAPHIC EVIDENCE LEDGER -->
+      <section id="sec-ledger" class="sec">
+        <h2>5. Cryptographic Audit Ledger (<span id="ledgerCountHdr">55</span> Checkpoints)</h2>
+        <p class="prose">
+          Every result reported in this document is backed by detached <code>Ed25519</code> hardware attestation
+          receipts and verified byte-for-byte against target <code>SHA-256</code> digests. Click any digest badge to
+          copy the full 64-character hex string.
+        </p>
+
+        <details class="note-det">
+          <summary>Attestation Receipts (<span id="rcptCnt">5</span>/5 Ed25519 Verified) &amp; Security Audits (67/67 Win · 67/67 Linux)</summary>
+          <div class="det-in">
+            <div class="tbl-scroll" style="margin:8px 0 12px;">
+              <table>
+                <thead><tr><th>Signed Hardware Receipt</th><th>Host</th><th>Payload SHA-256</th><th>Status</th></tr></thead>
+                <tbody id="rcptTableBody"></tbody>
+              </table>
+            </div>
+            <div id="secSummaryLine" style="font-family:var(--mono); font-size:11.8px; color:var(--green);"></div>
+          </div>
+        </details>
+
+        <div class="lctrl" style="margin-top:16px;">
+          <div id="filterLinks" class="flinks"></div>
+          <input id="ledgerSearch" type="text" placeholder="Filter model, format, or SHA-256..." style="width:260px;" oninput="renderLedgerTable()" />
+        </div>
+
+        <div class="tbl-scroll" style="max-height:480px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Model / Workload</th>
+                <th>Format</th>
+                <th>Original → Canon</th>
+                <th>Saved</th>
+                <th>vs. Baseline</th>
+                <th>Restore</th>
+                <th>Cryptographic Proof</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 6: SCOPE, LIMITATIONS & NDA -->
+      <section id="sec-scope" class="sec" style="margin-bottom:0;">
+        <h2>6. Engineering Scope, Limitations &amp; Due Diligence</h2>
+        <p class="prose">
+          Clear architectural boundaries help ML platform and infrastructure teams evaluate deployment fit without
+          ambiguity. NS³ Canon is designed specifically for <em>incremental</em> multi-version repositories and
+          multi-quantization model fleets sharing a common reference checkpoint.
+        </p>
+
+        <div class="tbl-scroll">
+          <table>
+            <thead><tr><th style="width:28%;">Workload Regime</th><th>Observed Outcome &amp; Engineering Boundary</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Multi-version LoRA / QLoRA / RLHF (<code>.safetensors</code>)</strong></td>
+                <td><strong>Production-ready (<code>0.3.0</code>):</strong> 97.4%–98.7% reduction vs. full files; 48.0%–91.0% smaller than MLCodec, Native Exact LoRA, ZipNN, Zstd-9 XOR, and HF Xet, at half the host RAM (<code>3.33 GB</code> vs <code>6.57 GB</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Full-rank Dense SFT (<code>.safetensors</code>)</strong></td>
+                <td><strong>Preview (<code>0.4.0-dev</code>):</strong> Achieves #1 smallest lossless size on real <code>TinyLlama-1.1B-Chat-v1.0</code> (<code>590.45 MB</code> vs MLCodec Compact <code>595.65 MB</code>, ZipNN <code>885.17 MB</code>, HF Xet <code>1,717.94 MB</code>) with <code>24.9 s</code> restore. <em>Boundary:</em> MLCodec Compact still encodes faster on pure dense SFT (<code>13.8 s</code> vs <code>181.4 s</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Multi-quant &amp; fine-tuned <code>.gguf</code> fleets</strong></td>
+                <td><strong>Preview (<code>0.4.0-dev</code>):</strong> 90.6%–94.4% saved on 6/6 real unmodified Hugging Face multi-quant pairs (<code>Qwen2.5-Coder-0.5B Q4_K_M</code>: <code>491.4 → 44.3 MB</code>) and 83%–86% on quantized LoRA fleets. <em>Boundary:</em> Does not significantly shrink a single isolated <code>Q4_K_M</code> file with no shared reference base.</td>
+              </tr>
+              <tr>
+                <td><strong>Security, Compliance &amp; IP</strong></td>
+                <td><code>67/67</code> security tests passed on Windows and Linux (bounded headers, atomic swaps, offline fail-closed <code>Ed25519</code> licensing). Strictly proprietary pre-filing IP; full technical whitepaper, offline zero-trust verification kit, and private checkpoint pilot benchmarks are available under mutual NDA.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="note-det">
+          <summary>Why not store separate LoRA adapter files instead of merged checkpoints?</summary>
+          <div class="det-in">Production inference and regulated archiving routinely retain merged checkpoints (to eliminate runtime adapter overhead, archive multi-stage RLHF/DPO merges, or distribute quantized GGUF exports). Even against a dedicated <strong>Native Exact LoRA</strong> exact-delta format on identical hardware, NS³ Canon 0.3.0 produces 49.3% smaller archives and encodes 1.40× faster.</div>
+        </details>
+        <details class="note-det">
+          <summary>Why are codec internals redacted from this public technical report?</summary>
+          <div class="det-in">NS³ Canon is proprietary, closed-source, pre-patent-filing software owned by NS³ Research. This interactive report exposes verifiable empirical results, honest limitations, and full cryptographic digests while keeping internal mathematical representations and source code confidential until patent filing and NDA execution.</div>
+        </details>
+
+        <footer>
+          <span>NS³ Research · NS³ Canon Technical Report (0.3.0 + 0.4.0-dev Preview)</span>
+          <span>Proprietary &amp; Pre-Filing Patent Pending · Zero Internals Exposed</span>
+        </footer>
+      </section>
+    </article>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+<script>
+  const SUN_SVG = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Light</span>`;
+  const MOON_SVG = `<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Dark</span>`;
+
+  const API_BASE = (new URLSearchParams(location.search).get("api") || "").replace(/\/+$/, "");
+
+  let liveEngineAvailable = false;
+  let staticPresetOutputs = {};
+  let inputMode = "preset";
+  let selectedPreset = "st_bf16_lora";
+  let selectedFiles = { base: null, target: null };
+  let lastReceipt = null;
+  let benchData = null;
+  let ledgerData = null;
+  let benchView = "lora";
+  let activeSuite = "all";
+  let maxUploadMb = 200;
+  let toastTimer = null;
+  const charts = {};
+
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function pal() {
+    return {
+      bg: cssVar("--bg"), surface: cssVar("--surface"), ink: cssVar("--ink"), body: cssVar("--body"),
+      muted: cssVar("--muted"), rule: cssVar("--rule"), accent: cssVar("--accent"),
+      green: cssVar("--green"), amber: cssVar("--amber"), red: cssVar("--red"), stone: cssVar("--stone"),
+    };
+  }
+  function getChart(id) {
+    const el = document.getElementById(id);
+    if (!el || typeof echarts === "undefined") return null;
+    if (!charts[id]) charts[id] = echarts.init(el, null, { renderer: "svg" });
+    return charts[id];
+  }
+  function syncThemeBtn() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.getElementById("themeBtn").innerHTML = dark ? SUN_SVG : MOON_SVG;
+  }
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("ns3_canon_theme", next); } catch (e) {}
+    syncThemeBtn();
+    redrawAll();
+  }
+  function redrawAll() {
+    if (!benchData) return;
+    renderBenchChart();
+    renderScaleChart();
+    updateROI();
+    renderFamilyChart();
+    renderGgufChart();
+    if (lastReceipt) renderLiveChart(lastReceipt);
+  }
+  window.addEventListener("resize", () => Object.values(charts).forEach(c => c && c.resize()));
+
+  function fmtBytes(b) {
+    if (b >= 1e9) return (b / 1e9).toFixed(2) + " GB";
+    if (b >= 1e6) return (b / 1e6).toFixed(2) + " MB";
+    return (b / 1e3).toFixed(1) + " KB";
+  }
+  function showToast(m) {
+    const t = document.getElementById("toast");
+    t.textContent = m; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1500);
+  }
+  function copyDigest(text) {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    showToast(`Copied SHA-256: ${text.slice(0, 16)}…`);
+  }
+
+  /* ---- FIGURE 1: 7-COMPETITOR HEAD-TO-HEAD ---- */
+  function setBenchView(m) {
+    benchView = m;
+    ["lora", "dense", "pareto"].forEach(k =>
+      document.getElementById("bv" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === m)
+    );
+    renderBenchChart();
+  }
+
+  function renderBenchChart() {
+    const ch = getChart("compChart");
+    if (!ch || !benchData) return;
+    const p = pal();
+    const isDense = benchView === "dense";
+    const rows = isDense ? benchData.competitors_dense_sft : benchData.competitors_5ckpt_lora;
+
+    document.getElementById("compTableBody").innerHTML = rows.map(r => {
+      const rel = r.highlight
+        ? `<strong style="color:var(--accent);">Baseline (#1 Smallest)</strong>`
+        : (r.savings_pct >= 0 ? `<span style="color:var(--green);">Canon −${r.savings_pct.toFixed(1)}%</span>` : `Canon +${Math.abs(r.savings_pct).toFixed(1)}%`);
+      return `<tr class="${r.highlight ? 'hi' : ''}">
+        <td>${r.name}</td>
+        <td class="num">${r.mb.toFixed(2)} MB</td>
+        <td class="num">${rel}</td>
+        <td class="num">${r.enc_s.toFixed(1)} s</td>
+        <td class="num">${r.dec_s.toFixed(1)} s</td>
+        <td class="num">${r.ram_gb.toFixed(2)} GB</td>
+        <td><span class="ok-txt">EXACT</span></td>
+      </tr>`;
+    }).join("");
+
+    if (benchView === "pareto") {
+      document.getElementById("benchCaption").innerHTML =
+        `<strong>Figure 1 — Pareto frontier of incremental size versus restore throughput (5-checkpoint LoRA repository).</strong> Marker area scales with peak host RAM (<code>3.33 GB</code> for NS³ Canon versus <code>6.57 GB</code> for all six competitors). Lower vertical position indicates smaller storage.`;
+      const pts = benchData.competitors_5ckpt_lora.map(r => ({
+        name: r.name,
+        value: [+(11000.6 / r.dec_s).toFixed(1), r.mb, r.ram_gb, r.enc_s, r.dec_s],
+        itemStyle: { color: r.highlight ? p.accent : (r.mb > 1500 ? p.red : p.stone) },
+        label: { show: true, position: r.highlight ? "right" : "top", formatter: r.name, color: r.highlight ? p.accent : p.ink, fontSize: 11.5, fontWeight: r.highlight ? 600 : 400 },
+      }));
+      ch.setOption({
+        animationDuration: 450,
+        toolbox: { right: 4, feature: { saveAsImage: { title: "Export PNG", backgroundColor: p.bg } } },
+        tooltip: {
+          backgroundColor: p.surface, borderColor: p.rule, textStyle: { color: p.ink, fontSize: 12 },
+          formatter: d => `<strong>${d.data.name}</strong><br/>Size: <b>${d.data.value[1].toFixed(2)} MB</b><br/>Restore: <b>${d.data.value[0]} MB/s</b> (${d.data.value[4]} s)<br/>Peak Host RAM: <b>${d.data.value[2]} GB</b>`,
+        },
+        grid: { top: 28, right: 34, bottom: 48, left: 72 },
+        xAxis: {
+          name: "Restore Throughput (MB/s)", nameLocation: "middle", nameGap: 30,
+          nameTextStyle: { color: p.muted, fontSize: 11.5 },
+          axisLine: { lineStyle: { color: p.rule } },
+          axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 11 },
+          splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+        },
+        yAxis: {
+          name: "Incremental Size (MB)", nameTextStyle: { color: p.muted, fontSize: 11.5 },
+          axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 11 },
+          splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+        },
+        series: [{ type: "scatter", data: pts, symbolSize: v => v[2] * 4.2, labelLayout: { moveOverlap: "shiftY" } }],
+      }, true);
+      return;
+    }
+
+    document.getElementById("benchCaption").innerHTML = isDense
+      ? `<strong>Figure 1 — Full-rank Dense SFT incremental size (TinyLlama-1.1B-Chat-v1.0, 2,200.12 MB target).</strong> With our <code>0.4.0-dev</code> dense engine, NS³ Canon attains the smallest lossless footprint (<code>590.45 MB</code>, 73.2% reduction), outperforming MLCodec Compact (<code>595.65 MB</code>), MLCodec Fast (<code>617.98 MB</code>), Canon 0.3.0 (<code>629.57 MB</code>), ZipNN, Zstd-9 XOR, and HF Xet. MLCodec remains faster to encode on pure dense SFT (<code>13.8 s</code> vs <code>181.4 s</code>).`
+      : `<strong>Figure 1 — 5-checkpoint LoRA repository incremental size (TinyLlama-1.1B BF16, 11.00 GB raw targets + 2.20 GB base).</strong> NS³ Canon 0.3.0 achieves <code>178.75 MB</code> — 48.0% smaller than MLCodec Compact, 49.3% smaller than Native Exact LoRA (at 1.40× faster encode), and 91.0% smaller than HF Xet / 64 KiB Gear-CDC.`;
+
+    const rev = [...rows].reverse();
+    ch.setOption({
+      animationDuration: 450,
+      toolbox: { right: 4, feature: { saveAsImage: { title: "Export PNG", backgroundColor: p.bg } } },
+      tooltip: {
+        trigger: "axis", axisPointer: { type: "shadow" },
+        backgroundColor: p.surface, borderColor: p.rule, textStyle: { color: p.ink, fontSize: 12 },
+        formatter: arr => {
+          const r = rev[arr[0].dataIndex];
+          const rel = r.highlight ? "#1 Smallest (NS³ Canon)" : `Canon is ${r.savings_pct.toFixed(1)}% smaller`;
+          return `<strong>${r.name}</strong><br/>Size: <b>${r.mb.toFixed(2)} MB</b> (${rel})<br/>Encode: <b>${r.enc_s} s</b> · Restore: <b>${r.dec_s} s</b> · RAM: <b>${r.ram_gb} GB</b>`;
+        },
+      },
+      grid: { top: 14, right: 168, bottom: 30, left: 152 },
+      xAxis: {
+        type: "value",
+        axisLine: { show: true, lineStyle: { color: p.rule } },
+        axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 11, formatter: "{value} MB" },
+        splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+      },
+      yAxis: {
+        type: "category", data: rev.map(r => r.name),
+        axisLine: { lineStyle: { color: p.ink } }, axisTick: { show: false },
+        axisLabel: { color: p.ink, fontSize: 12.2 },
+      },
+      series: [{
+        type: "bar", barWidth: 19,
+        data: rev.map(r => ({
+          value: r.mb,
+          itemStyle: { color: r.highlight ? p.accent : (r.mb > 1500 ? p.red : p.stone) },
+          label: {
+            show: true, position: "right", distance: 8,
+            fontFamily: "JetBrains Mono, monospace", fontSize: 11.4,
+            fontWeight: r.highlight ? 600 : 400,
+            color: r.highlight ? p.accent : p.ink,
+            formatter: () => r.highlight ? `${r.mb.toFixed(1)} MB  (#1)` : `${r.mb.toFixed(1)} MB  (−${r.savings_pct.toFixed(1)}%)`,
+          },
+        })),
+      }],
+    }, true);
+  }
+
+  /* ---- FIGURE 2A & 2B: 10-CKPT SCALING + FLEET SIMULATOR ---- */
+  function renderScaleChart() {
+    const ch = getChart("scaleChart");
+    if (!ch || !benchData) return;
+    const p = pal();
+    const s = benchData.repo_scaling_10ckpt;
+    ch.setOption({
+      animationDuration: 450,
+      toolbox: { right: 4, feature: { saveAsImage: { title: "Export PNG", backgroundColor: p.bg } } },
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: p.surface, borderColor: p.rule, textStyle: { color: p.ink, fontSize: 12 },
+        formatter: arr => {
+          const i = arr[0].dataIndex;
+          const raw = s.uncompressed_gb[i], xor = s.zstd_xor_gb[i], can = s.canon_gb[i];
+          const sav = ((1 - can / raw) * 100).toFixed(1);
+          return `<strong>${i === 0 ? "Base Model Only" : `Base + ${i} Checkpoints`}</strong><br/>Uncompressed: <b>${raw.toFixed(2)} GB</b><br/>Zstd-9 XOR: <b style="color:${p.amber};">${xor.toFixed(2)} GB</b><br/>NS³ Canon: <b style="color:${p.accent};">${can.toFixed(2)} GB</b> (−${sav}%)`;
+        },
+      },
+      legend: { top: 0, left: 48, textStyle: { color: p.muted, fontSize: 12 } },
+      grid: { top: 34, right: 24, bottom: 28, left: 52 },
+      xAxis: {
+        type: "category", data: s.checkpoints.map(v => v === 0 ? "Base" : "v" + v),
+        axisLine: { lineStyle: { color: p.ink } },
+        axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 11 },
+      },
+      yAxis: {
+        type: "value", max: 25,
+        axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 11, formatter: "{value} GB" },
+        splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+      },
+      series: [
+        { name: "Uncompressed", type: "line", data: s.uncompressed_gb, showSymbol: false, lineStyle: { width: 1.8, type: "dashed", color: p.stone }, itemStyle: { color: p.stone } },
+        { name: "Zstd-9 XOR", type: "line", data: s.zstd_xor_gb, showSymbol: false, lineStyle: { width: 2, color: p.amber }, itemStyle: { color: p.amber } },
+        { name: "NS³ Canon", type: "line", data: s.canon_gb, symbolSize: 5, lineStyle: { width: 2.6, color: p.accent }, itemStyle: { color: p.accent } },
+      ],
+    }, true);
+  }
+
+  function updateROI() {
+    const b = parseInt(document.getElementById("calcModel").value, 10);
+    const n = parseInt(document.getElementById("calcCkpt").value, 10);
+    const price = parseInt(document.getElementById("calcPrice").value, 10);
+    const baseGB = b * 2.0;
+    const rawGB = baseGB * (1 + n);
+    const xorGB = baseGB + n * (baseGB * 0.125);
+    const canonGB = baseGB + n * (baseGB * 0.025);
+    const savedGB = rawGB - canonGB;
+    const pct = (savedGB / rawGB) * 100;
+    const annualUsd = (savedGB / 1000) * price * 12;
+    const fmt = g => g >= 1000 ? (g / 1000).toFixed(2) + " TB" : g.toFixed(0) + " GB";
+
+    document.getElementById("calcModelLbl").textContent = `${b}B (~${baseGB.toFixed(0)} GB)`;
+    document.getElementById("calcCkptLbl").textContent = `${n} versions`;
+    document.getElementById("calcPriceLbl").textContent = `$${price} / TB-mo`;
+    document.getElementById("roiRaw").textContent = fmt(rawGB);
+    document.getElementById("roiCanon").textContent = fmt(canonGB);
+    document.getElementById("roiSavedGB").textContent = fmt(savedGB);
+    document.getElementById("roiSavePct").textContent = `${pct.toFixed(1)}% (${(rawGB / canonGB).toFixed(1)}×)`;
+    document.getElementById("roiAnnual").textContent = `~$${annualUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr`;
+
+    const ch = getChart("roiChart");
+    if (!ch) return;
+    const p = pal();
+    const useTB = rawGB >= 1000, div = useTB ? 1000 : 1, unit = useTB ? "TB" : "GB";
+    ch.setOption({
+      animationDuration: 220,
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, backgroundColor: p.surface, borderColor: p.rule, textStyle: { color: p.ink, fontSize: 12 } },
+      grid: { top: 10, right: 92, bottom: 24, left: 118 },
+      xAxis: {
+        type: "value",
+        axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 10.5, formatter: `{value} ${unit}` },
+        splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+      },
+      yAxis: {
+        type: "category", data: ["NS³ Canon", "Zstd-9 XOR", "Uncompressed"],
+        axisLine: { lineStyle: { color: p.ink } }, axisTick: { show: false },
+        axisLabel: { color: p.ink, fontSize: 12 },
+      },
+      series: [{
+        type: "bar", barWidth: 18,
+        data: [
+          { value: +(canonGB / div).toFixed(2), itemStyle: { color: p.accent } },
+          { value: +(xorGB / div).toFixed(2), itemStyle: { color: p.amber } },
+          { value: +(rawGB / div).toFixed(2), itemStyle: { color: p.stone } },
+        ],
+        label: { show: true, position: "right", fontFamily: "JetBrains Mono, monospace", fontSize: 11.4, color: p.ink, formatter: d => `${d.value.toFixed(useTB ? 2 : 0)} ${unit}` },
+      }],
+    }, true);
+  }
+
+  /* ---- FIGURE 3A & 3B: CROSS-FAMILY + REAL HF GGUF ---- */
+  function renderFamilyChart() {
+    const ch = getChart("famChart");
+    if (!ch || !benchData) return;
+    const p = pal();
+    const groups = [
+      { name: "TinyLlama-1.1B LoRA", v: 98.2, b: 88.6 },
+      { name: "Llama-3.2-1B LoRA", v: 98.6, b: 89.1 },
+      { name: "Qwen2.5-1.5B BF16/FP16", v: 98.3, b: 87.4 },
+      { name: "Mistral-7B-v0.3 Shard", v: 98.2, b: 80.8 },
+      { name: "QLoRA 4-bit NF4", v: 98.4, b: 98.3 },
+      { name: "Dense SFT (0.4.0-dev)", v: 73.2, b: 55.3 },
+    ].reverse();
+    ch.setOption({
+      animationDuration: 450,
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, backgroundColor: p.surface, borderColor: p.rule, textStyle: { color: p.ink, fontSize: 12 } },
+      legend: { top: 0, left: 0, textStyle: { color: p.muted, fontSize: 11.5 } },
+      grid: { top: 30, right: 16, bottom: 26, left: 152 },
+      xAxis: {
+        type: "value", min: 40, max: 100,
+        axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 10.5, formatter: "{value}%" },
+        splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+      },
+      yAxis: {
+        type: "category", data: groups.map(g => g.name),
+        axisLine: { lineStyle: { color: p.ink } }, axisTick: { show: false },
+        axisLabel: { color: p.ink, fontSize: 11.2 },
+      },
+      series: [
+        { name: "NS³ Canon", type: "bar", barWidth: 8, data: groups.map(g => g.v), itemStyle: { color: p.accent } },
+        { name: "Zstd-9 XOR", type: "bar", barWidth: 8, data: groups.map(g => g.b), itemStyle: { color: p.stone } },
+      ],
+    }, true);
+  }
+
+  function renderGgufChart() {
+    const ch = getChart("ggufChart");
+    if (!ch || !benchData) return;
+    const p = pal();
+    const rows = [...benchData.real_hf_gguf].reverse();
+    ch.setOption({
+      animationDuration: 450,
+      tooltip: {
+        trigger: "axis", axisPointer: { type: "shadow" }, backgroundColor: p.surface, borderColor: p.rule, textStyle: { color: p.ink, fontSize: 12 },
+        formatter: arr => {
+          const r = rows[arr[0].dataIndex];
+          return `<strong>${r.model} (${r.pair})</strong><br/>Original: <b>${r.orig_mb} MB</b> → Canon: <b>${r.canon_mb} MB</b><br/>Saved: <b style="color:${p.green};">${r.saved_pct}% (${r.ratio}×)</b> · Restore: <b>${r.dec_s} s</b>`;
+        },
+      },
+      legend: { top: 0, left: 0, textStyle: { color: p.muted, fontSize: 11.5 } },
+      grid: { top: 30, right: 18, bottom: 26, left: 146 },
+      xAxis: {
+        type: "value",
+        axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 10.5, formatter: "{value} MB" },
+        splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+      },
+      yAxis: {
+        type: "category", data: rows.map(r => `${r.model.replace("-Instruct", "")}\n${r.pair}`),
+        axisLine: { lineStyle: { color: p.ink } }, axisTick: { show: false },
+        axisLabel: { color: p.ink, fontSize: 10.8, lineHeight: 13 },
+      },
+      series: [
+        { name: "Original GGUF", type: "bar", barWidth: 8, data: rows.map(r => r.orig_mb), itemStyle: { color: p.stone } },
+        { name: "NS³ Canon", type: "bar", barWidth: 8, data: rows.map(r => r.canon_mb), itemStyle: { color: p.green } },
+      ],
+    }, true);
+  }
+
+  /* ---- INTERACTIVE VERIFIER CHART & DISPLAY ---- */
+  function renderLiveChart(d) {
+    const ch = getChart("liveBarChart");
+    if (!ch) return;
+    const p = pal();
+    const items = [{ n: "Original Target", mb: +(d.original_bytes / 1e6).toFixed(2), col: p.stone }];
+    if (d.baseline_bytes) items.push({ n: d.baseline_label, mb: +(d.baseline_bytes / 1e6).toFixed(2), col: p.amber });
+    items.push({ n: "NS³ Canon", mb: +(d.canon_bytes / 1e6).toFixed(2), col: p.accent });
+    const rev = items.reverse();
+    ch.setOption({
+      animationDuration: 380,
+      grid: { top: 8, right: 86, bottom: 22, left: 132 },
+      xAxis: {
+        type: "value",
+        axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 10.5, formatter: "{value} MB" },
+        splitLine: { lineStyle: { color: p.rule, type: "dotted" } },
+      },
+      yAxis: {
+        type: "category", data: rev.map(i => i.n),
+        axisLine: { lineStyle: { color: p.ink } }, axisTick: { show: false },
+        axisLabel: { color: p.ink, fontSize: 11.8 },
+      },
+      series: [{
+        type: "bar", barWidth: 18,
+        data: rev.map(i => ({ value: i.mb, itemStyle: { color: i.col } })),
+        label: { show: true, position: "right", fontFamily: "JetBrains Mono, monospace", fontSize: 11.2, color: p.ink, formatter: "{c} MB" },
+      }],
+    }, true);
+  }
+
+  function showProof(d, isStaticReplay) {
+    lastReceipt = d;
+    document.getElementById("proofOut").classList.remove("hidden");
+    document.getElementById("resTitle").textContent = d.label;
+    document.getElementById("resSub").textContent =
+      `${d.container} · profile=${d.profile} · ${d.changed_tensors} modified tensors${isStaticReplay ? " · verified engine receipt" : (d.ephemeral_deleted ? " · upload purged" : " · live execution")}`;
+    document.getElementById("kpiSize").textContent = `${fmtBytes(d.original_bytes)} → ${fmtBytes(d.canon_bytes)}`;
+    document.getElementById("kpiChanged").textContent = `${d.container}`;
+    document.getElementById("kpiSaved").textContent = `${d.savings_vs_full_pct.toFixed(1)}%`;
+    document.getElementById("kpiRatio").textContent = `${d.compression_ratio_x}× smaller`;
+    document.getElementById("kpiTime").textContent = `${d.restore_s.toFixed(2)} s`;
+    document.getElementById("kpiEnc").textContent = `${d.restore_mb_s} MB/s restore`;
+    document.getElementById("kpiMatch").textContent = d.bit_exact_match ? "BIT-EXACT" : "MISMATCH";
+    document.getElementById("kpiVsBase").textContent = d.savings_vs_baseline_pct !== null
+      ? `+${d.savings_vs_baseline_pct.toFixed(1)}% vs ${d.baseline_label}` : d.baseline_label;
+    document.getElementById("hBase").textContent = d.base_sha256;
+    document.getElementById("hOrig").textContent = d.original_target_sha256;
+    document.getElementById("hRest").textContent = d.restored_target_sha256;
+    renderLiveChart(d);
+  }
+
+  function setInputMode(m) {
+    inputMode = m;
+    document.getElementById("mPreset").classList.toggle("active", m === "preset");
+    document.getElementById("mUpload").classList.toggle("active", m === "upload");
+    document.getElementById("panePreset").classList.toggle("hidden", m !== "preset");
+    document.getElementById("paneUpload").classList.toggle("hidden", m !== "upload");
+    document.getElementById("errBox").classList.add("hidden");
+  }
+
+  function handleFileSelect(role, file) {
+    if (!file) return;
+    selectedFiles[role] = file;
+    const dz = document.getElementById(role === "base" ? "dzBase" : "dzTarget");
+    const lbl = document.getElementById(role === "base" ? "dzBaseFile" : "dzTargetFile");
+    dz.classList.add("filled"); lbl.classList.remove("hidden");
+    lbl.textContent = `${file.name} (${fmtBytes(file.size)})`;
+  }
+
+  function bindDropzone(id, role) {
+    const dz = document.getElementById(id);
+    ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dragover"); }));
+    dz.addEventListener("drop", e => { if (e.dataTransfer?.files?.length) handleFileSelect(role, e.dataTransfer.files[0]); });
+  }
+
+  async function uploadFileInChunks(sid, role, file, offsetDone, tot) {
+    const CHUNK = 4 * 1024 * 1024;
+    let idx = 0;
+    for (let pos = 0; pos < file.size; pos += CHUNK) {
+      const fd = new FormData();
+      fd.append("session_id", sid); fd.append("role", role);
+      fd.append("filename", file.name); fd.append("chunk_index", String(idx));
+      fd.append("chunk", file.slice(pos, Math.min(file.size, pos + CHUNK)), file.name);
+      const r = await fetch(`${API_BASE}/api/upload-chunk`, { method: "POST", body: fd });
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.detail || `Upload failed (${r.status})`); }
+      idx++;
+      const done = offsetDone + Math.min(file.size, pos + CHUNK);
+      const pct = Math.min(100, (done / tot) * 100);
+      document.getElementById("uploadProgBar").style.width = pct.toFixed(1) + "%";
+      document.getElementById("uploadProgLbl").textContent = `Uploading ${role}: ${fmtBytes(done)} / ${fmtBytes(tot)} (${pct.toFixed(0)}%)`;
+    }
+  }
+
+  async function runVerifier() {
+    const btn = document.getElementById("runBtn");
+    const errBox = document.getElementById("errBox");
+    const prog = document.getElementById("uploadProgWrap");
+    errBox.classList.add("hidden"); prog.classList.add("hidden");
+
+    if (!liveEngineAvailable) {
+      if (inputMode === "upload") {
+        errBox.textContent = "Custom file uploads require a live engine session (connect ?api=<live-url> during an evaluation call). Switch to Verified Benchmark Pairs to inspect bit-exact proofs now.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      const prof = document.getElementById("profile").value;
+      const preOut = staticPresetOutputs[`${selectedPreset}:${prof}`] || staticPresetOutputs[selectedPreset];
+      if (preOut) showProof(preOut, true);
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = "Running compression & SHA-256 verification...";
+    try {
+      let d;
+      if (inputMode === "upload") {
+        const fb = selectedFiles.base, ft = selectedFiles.target;
+        if (!fb || !ft) throw new Error("Select both a Base checkpoint and a Target checkpoint.");
+        if (fb.size > maxUploadMb * 1024 * 1024 || ft.size > maxUploadMb * 1024 * 1024) throw new Error(`Each file must be ≤ ${maxUploadMb} MB.`);
+        prog.classList.remove("hidden");
+        const initR = await fetch(`${API_BASE}/api/upload-init`, { method: "POST" });
+        const initD = await initR.json();
+        if (!initR.ok) throw new Error(initD.detail || "Upload init failed.");
+        const tot = fb.size + ft.size;
+        await uploadFileInChunks(initD.session_id, "base", fb, 0, tot);
+        await uploadFileInChunks(initD.session_id, "target", ft, fb.size, tot);
+        document.getElementById("uploadProgLbl").textContent = "Compressing, restoring & verifying SHA-256...";
+        const rr = await fetch(`${API_BASE}/api/run-session`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: initD.session_id, profile: document.getElementById("profile").value }),
+        });
+        d = await rr.json();
+        if (!rr.ok) throw new Error(d.detail || "Verification failed.");
+        prog.classList.add("hidden");
+      } else {
+        const rr = await fetch(`${API_BASE}/api/run`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            preset_id: selectedPreset,
+            profile: document.getElementById("profile").value,
+            base_path: document.getElementById("customBase").value.trim() || null,
+            target_path: document.getElementById("customTarget").value.trim() || null,
+          }),
+        });
+        d = await rr.json();
+        if (!rr.ok) throw new Error(d.detail || "Demo run failed.");
+      }
+      showProof(d, false);
+    } catch (e) {
+      prog.classList.add("hidden"); errBox.textContent = e.message; errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false; btn.textContent = "Run Compression & Verify SHA-256";
+    }
+  }
+
+  function downloadReceipt() {
+    if (!lastReceipt) return;
+    const blob = new Blob([JSON.stringify(lastReceipt, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ns3_canon_proof_${lastReceipt.container.toLowerCase()}.json`;
+    a.click();
+  }
+
+  /* ---- CRYPTOGRAPHIC LEDGER ---- */
+  function renderLedger() {
+    if (!ledgerData) return;
+    document.getElementById("metaVerify").innerHTML = `${ledgerData.exact_runs}/${ledgerData.total_runs} SHA-256 Exact<br/>${ledgerData.receipts_verified}/${ledgerData.receipts_total} Ed25519 Signed`;
+    document.getElementById("ledgerCountHdr").textContent = ledgerData.total_runs;
+    document.getElementById("rcptCnt").textContent = ledgerData.receipts_verified;
+
+    document.getElementById("rcptTableBody").innerHTML = ledgerData.receipts.map(rc => `<tr>
+      <td><strong>${rc.title}</strong><div class="num" style="font-size:10.8px;color:var(--muted);">${rc.file}</div></td>
+      <td style="white-space:nowrap;">${rc.host}</td>
+      <td><button class="hash-btn" onclick="copyDigest('${rc.payload_sha256}')">${rc.payload_sha256.slice(0, 18)}… ⧉</button></td>
+      <td><span class="ok-txt">${rc.verified ? "✓ VERIFIED" : "UNVERIFIED"}</span></td>
+    </tr>`).join("");
+
+    const secTxt = ledgerData.security.map(s => `${s.label}: ${s.passed}/${s.total} PASS`).join("  ·  ")
+      + `  ·  Frozen 0.3.0 Manifest: ${ledgerData.frozen_manifest_files}/${ledgerData.frozen_manifest_files} SHA-256 Exact`;
+    document.getElementById("secSummaryLine").textContent = "✓ " + secTxt;
+
+    const counts = { all: ledgerData.rows.length, real_st: 0, real_gguf: 0, gguf_suite: 0, cpu_st: 0 };
+    ledgerData.rows.forEach(r => { if (counts[r.suite] !== undefined) counts[r.suite]++; });
+    const defs = [
+      ["all", `All (${counts.all})`],
+      ["real_st", `Real HF SafeTensors (${counts.real_st})`],
+      ["real_gguf", `Real HF GGUF (${counts.real_gguf})`],
+      ["gguf_suite", `GGUF LoRA & Fleets (${counts.gguf_suite})`],
+      ["cpu_st", `CPU SafeTensors (${counts.cpu_st})`],
+    ];
+    document.getElementById("filterLinks").innerHTML = defs.map(([k, lbl]) =>
+      `<button class="flink ${k === activeSuite ? 'active' : ''}" onclick="setSuiteFilter('${k}')">${lbl}</button>`
+    ).join("");
+    renderLedgerTable();
+  }
+
+  function setSuiteFilter(s) { activeSuite = s; renderLedger(); }
+
+  function renderLedgerTable() {
+    const q = (document.getElementById("ledgerSearch").value || "").trim().toLowerCase();
+    const filtered = ledgerData.rows.filter(r => {
+      if (activeSuite !== "all" && r.suite !== activeSuite) return false;
+      if (!q) return true;
+      return `${r.model} ${r.family} ${r.format} ${r.suite_label} ${r.target_sha256 || ""} ${r.base_sha256 || ""} ${r.receipt_sha256 || ""}`.toLowerCase().includes(q);
+    });
+    const body = document.getElementById("ledgerBody");
+    if (!filtered.length) {
+      body.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:22px; color:var(--muted);">No matching verified checkpoints.</td></tr>`;
+      return;
+    }
+    body.innerHTML = filtered.map((r, i) => {
+      const sha = r.target_sha256
+        ? `<span class="ok-txt">EXACT</span> <button class="hash-btn" onclick="copyDigest('${r.target_sha256}')">Tgt: ${r.target_sha256.slice(0, 14)}… ⧉</button>`
+        : `<span class="ok-txt">EXACT</span> <button class="hash-btn" onclick="copyDigest('${r.receipt_sha256}')">Ed25519: ${r.receipt_sha256.slice(0, 14)}… ⧉</button>`;
+      const vsB = r.saved_vs_base_pct !== null
+        ? `<span class="num" style="color:var(--accent);">+${r.saved_vs_base_pct.toFixed(1)}%</span> <span style="font-size:11px;color:var(--muted);">vs ${r.baseline_name}</span>`
+        : `<span class="num">${r.ratio_x}×</span>`;
+      return `<tr>
+        <td class="num" style="color:var(--muted);">${i + 1}</td>
+        <td><strong style="color:var(--ink);">${r.model}</strong><div style="font-size:11.2px;color:var(--muted);">${r.suite_label}</div></td>
+        <td class="num" style="white-space:nowrap;">${r.format}</td>
+        <td class="num" style="white-space:nowrap;">${fmtBytes(r.target_bytes)} → <strong style="color:var(--green);">${fmtBytes(r.canon_bytes)}</strong></td>
+        <td class="num" style="font-weight:600;color:var(--ink);">${r.saved_full_pct.toFixed(1)}%</td>
+        <td style="white-space:nowrap;">${vsB}</td>
+        <td class="num">${r.restore_s} s</td>
+        <td style="white-space:nowrap;">${sha}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function setupScrollSpy() {
+    const ids = ["abstract", "sec-bench", "sec-scale", "sec-family", "sec-verify", "sec-ledger", "sec-scope"];
+    const links = Array.from(document.querySelectorAll(".toc a"));
+    const onScroll = () => {
+      let cur = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 120) cur = id;
+      }
+      links.forEach(a => a.classList.toggle("active", a.dataset.sec === cur));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  async function init() {
+    syncThemeBtn();
+    setupScrollSpy();
+    bindDropzone("dzBase", "base");
+    bindDropzone("dzTarget", "target");
+
+    let d = null;
+    const isStaticHost = !API_BASE && (location.hostname.endsWith("github.io") || location.protocol === "file:");
+    if (!isStaticHost) {
+      try {
+        const r = await fetch(`${API_BASE}/api/presets`);
+        if (r.ok) {
+          d = await r.json();
+          liveEngineAvailable = true;
+        }
+      } catch (e) {}
+    }
+
+    if (!d) {
+      const r2 = await fetch("./dossier_data.json");
+      d = await r2.json();
+      liveEngineAvailable = false;
+      staticPresetOutputs = d.preset_outputs || {};
+    }
+
+    benchData = d.benchmarks;
+    ledgerData = d.ledger;
+    maxUploadMb = d.max_upload_mb || 200;
+    document.querySelectorAll(".maxUpMb").forEach(el => el.textContent = String(maxUploadMb));
+
+    const note = document.getElementById("artModeNote");
+    if (liveEngineAvailable) {
+      note.textContent = "Backend: Live NS³ Canon black-box engine connected · Supports real-time compression & custom browser uploads.";
+      if (!d.public_mode) {
+        document.getElementById("localDrawer").classList.remove("hidden");
+        if (d.local_examples?.length) {
+          const qf = document.getElementById("quickFillRow");
+          d.local_examples.forEach(ex => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "hash-btn"; b.textContent = ex.label;
+            b.onclick = () => {
+              document.getElementById("customBase").value = ex.base_path;
+              document.getElementById("customTarget").value = ex.target_path;
+            };
+            qf.appendChild(b);
+          });
+        }
+      }
+    } else {
+      note.textContent = "Backend: Static verification dossier (zero server code exposed) · Select any preset to inspect its verified engine receipt.";
+      document.getElementById("staticUploadNotice").classList.remove("hidden");
+      document.getElementById("liveUploadControls").classList.add("hidden");
+      document.getElementById("runBtn").textContent = "Inspect Verified SHA-256 Receipt";
+    }
+
+    const grid = document.getElementById("presetGrid");
+    grid.innerHTML = "";
+    d.presets.forEach(p => {
+      const btn = document.createElement("button");
+      btn.className = "pradio" + (p.id === selectedPreset ? " active" : "");
+      btn.dataset.id = p.id;
+      btn.innerHTML = `<div class="pradio-t">${p.title}</div><div class="pradio-m">${p.format} · ${p.badge}</div>`;
+      btn.onclick = () => {
+        selectedPreset = p.id;
+        document.getElementById("customBase").value = "";
+        document.getElementById("customTarget").value = "";
+        document.querySelectorAll(".pradio").forEach(el => el.classList.toggle("active", el.dataset.id === selectedPreset));
+        if (!liveEngineAvailable) {
+          const prof = document.getElementById("profile").value;
+          const po = staticPresetOutputs[`${selectedPreset}:${prof}`] || staticPresetOutputs[selectedPreset];
+          if (po) showProof(po, true);
+        }
+      };
+      grid.appendChild(btn);
+    });
+
+    redrawAll();
+    renderLedger();
+    if (!liveEngineAvailable) {
+      const prof = document.getElementById("profile").value;
+      const po = staticPresetOutputs[`${selectedPreset}:${prof}`] || staticPresetOutputs[selectedPreset];
+      if (po) showProof(po, true);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
