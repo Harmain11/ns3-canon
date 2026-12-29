@@ -80,8 +80,8 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
     code {
-      font-family: var(--mono); font-size: 0.86em;
-      background: var(--inset); padding: 1px 5px; border-radius: 3px; color: var(--ink);
+      font-family: var(--mono); font-size: 0.85em;
+      background: rgba(128, 124, 114, 0.11); padding: 1px 4px; border-radius: 3px; color: var(--ink);
     }
     a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
     a:hover { color: var(--accent-hover); }
@@ -110,6 +110,8 @@
       display: inline-flex; align-items: center; gap: 5px; transition: color 0.14s;
     }
     .ctrl-link:hover { color: var(--ink); }
+    .ctrl-link:focus { outline: none; }
+    .ctrl-link:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
     .ctrl-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
     /* Research Monograph Grid: Quiet Left Margin TOC + Centered Reading Measure */
@@ -327,7 +329,7 @@
     .flink:hover { color: var(--ink); }
     .flink.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
     .hash-btn {
-      background: none; border: 1px solid var(--rule); border-radius: 3px;
+      background: none; border: 1px solid var(--rule); border-radius: 3px; white-space: nowrap;
       padding: 1px 6px; font-family: var(--mono); font-size: 11px; color: var(--accent); cursor: pointer;
     }
     .hash-btn:hover { background: var(--accent-wash); border-color: var(--accent); }
@@ -672,7 +674,7 @@
         </p>
 
         <details class="note-det">
-          <summary>Attestation Receipts (<span id="rcptCnt">5</span>/5 Ed25519 Verified) &amp; Security Audits (67/67 Win · 67/67 Linux)</summary>
+          <summary><span>Attestation Receipts (<span id="rcptCnt">5</span>/5 Ed25519 Verified) &amp; Security Audits (67/67 Win · 67/67 Linux)</span></summary>
           <div class="det-in">
             <div class="tbl-scroll" style="margin:8px 0 12px;">
               <table>
@@ -866,11 +868,20 @@
     if (benchView === "pareto") {
       document.getElementById("benchCaption").innerHTML =
         `<strong>Figure 1 — Pareto frontier of incremental size versus restore throughput (5-checkpoint LoRA repository).</strong> Marker area scales with peak host RAM (<code>3.33 GB</code> for NS³ Canon versus <code>6.57 GB</code> for all six competitors). Lower vertical position indicates smaller storage.`;
+      const posMap = {
+        "NS3 Canon 0.3.0": "right",
+        "Native Exact LoRA": "top",
+        "MLCodec Compact": "left",
+        "MLCodec Fast": "top",
+        "ZipNN Delta": "bottom",
+        "Zstandard -9 XOR": "top",
+        "HF Xet (Gear-CDC)": "left",
+      };
       const pts = benchData.competitors_5ckpt_lora.map(r => ({
         name: r.name,
         value: [+(11000.6 / r.dec_s).toFixed(1), r.mb, r.ram_gb, r.enc_s, r.dec_s],
         itemStyle: { color: r.highlight ? p.accent : (r.mb > 1500 ? p.red : p.stone) },
-        label: { show: true, position: r.highlight ? "right" : "top", formatter: r.name, color: r.highlight ? p.accent : p.ink, fontSize: 11.5, fontWeight: r.highlight ? 600 : 400 },
+        label: { show: true, position: posMap[r.name] || "top", distance: 6, formatter: r.name, color: r.highlight ? p.accent : p.ink, fontSize: 11.5, fontWeight: r.highlight ? 600 : 400 },
       }));
       ch.setOption({
         animationDuration: 450,
@@ -879,7 +890,7 @@
           backgroundColor: p.surface, borderColor: p.rule, textStyle: { color: p.ink, fontSize: 12 },
           formatter: d => `<strong>${d.data.name}</strong><br/>Size: <b>${d.data.value[1].toFixed(2)} MB</b><br/>Restore: <b>${d.data.value[0]} MB/s</b> (${d.data.value[4]} s)<br/>Peak Host RAM: <b>${d.data.value[2]} GB</b>`,
         },
-        grid: { top: 28, right: 34, bottom: 48, left: 72 },
+        grid: { top: 30, right: 48, bottom: 48, left: 72 },
         xAxis: {
           name: "Restore Throughput (MB/s)", nameLocation: "middle", nameGap: 30,
           nameTextStyle: { color: p.muted, fontSize: 11.5 },
@@ -1084,7 +1095,7 @@
         },
       },
       legend: { top: 0, left: 0, textStyle: { color: p.muted, fontSize: 11.5 } },
-      grid: { top: 30, right: 18, bottom: 26, left: 146 },
+      grid: { top: 30, right: 36, bottom: 26, left: 146 },
       xAxis: {
         type: "value",
         axisLabel: { color: p.muted, fontFamily: "JetBrains Mono, monospace", fontSize: 10.5, formatter: "{value} MB" },
