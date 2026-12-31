@@ -5032,6 +5032,17 @@
         capApi.refreshTable();
       }
 
+      // Seed initial waffle visual immediately (useful in live-engine mode before first run)
+      updateFromProof({
+        label: 'Qwen BF16 Merged LoRA (r=16)',
+        profile: 'balanced',
+        original_bytes: 18887768,
+        baseline_bytes: 7818351,
+        canon_bytes: 1941644,
+        savings_vs_full_pct: 89.72,
+        baseline_label: 'Raw Zstd-9 XOR'
+      }, false);
+
       return { updateFromProof };
     }
 
