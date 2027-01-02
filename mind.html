@@ -535,12 +535,15 @@
     ], { capId: 'cap02', fig: 'FIG. 02', caption: 'Breakdown of the 16 signed Mind experiments by research pillar.', onHover: k => matApi.highlightGroup(k) });
 
     C.renderDirectoryTable('mndSuites', [
-      { suite: 'M29B · Non-Abelian', scale: 'S₅ (120) & S₄', hw: 'A100-80GB', headline: 'S₅ T128 97.9% · T256 92.6%', rival: 'DeltaProduct 0.91% / 0.65%', highlight: true },
-      { suite: 'M29D · 131M LM', scale: '130.3M (16.7% KV)', hw: 'A100-80GB', headline: 'WT PPL 51.76 · TS 5.84 (#1)', rival: 'GPT 52.49 · Delta 57.97', highlight: true },
-      { suite: 'M29A · 16K Serving', scale: '131M · B=32 L=16K', hw: 'A100-80GB', headline: '10.33 GB · 5,255 tok/s', rival: 'GPT 56.68 GB · 456 tok/s', highlight: true },
-      { suite: 'M29C · Bank Law', scale: '1 → 16 Banks', hw: 'A100-80GB', headline: '96.2% (128kv) · 79.0% (256kv)', rival: '1-bank 40.8% / 20.5%' },
-      { suite: 'M30 · World Models', scale: '1.56M Visual QF', hw: 'A100-80GB', headline: 'Push-T 0.9965 · Reacher 0.9736', rival: 'All 5 Rivals 0.495–0.749', highlight: true },
-      { suite: 'M06_M07 · LLM Gate', scale: 'Qwen2.5-1.5B', hw: 'A100-80GB', headline: '38.7% Token Savings vs Maj4', rival: 'GSM8K & GSM-Symbolic' }
+      { suite: 'M29B · Non-Abelian (v1.3)', scale: 'S₅ (120) & S₄', hw: 'A100-80GB', headline: 'S₅ T128 97.9% · T256 92.6% (v1.2: 0.8%)', rival: 'DeltaProduct 0.91% / 0.65%', highlight: true },
+      { suite: 'M29D · 131M LM (v1.3)', scale: '130.3M (16.7% KV)', hw: 'A100-80GB', headline: 'WT PPL 51.76 · TS 5.84 (#1 — Solved v1.2 V6)', rival: 'GPT 52.49 · Delta 57.97', highlight: true },
+      { suite: 'M29A · 16K Serving (v1.3)', scale: '131M · B=32 L=16K', hw: 'A100-80GB', headline: '10.33 GB · 5,255 tok/s (73.4 MB state)', rival: 'GPT 56.68 GB · 456 tok/s', highlight: true },
+      { suite: 'M25R · 40GB A100 Serving (v1.2)', scale: '131M · B=32 L=16K', hw: 'A100-40GB', headline: '9,459.5 tok/s CUDA-Graph in 11.07 GB', rival: 'GPT OOM on 40GB · Mamba 23.4 GB', highlight: true },
+      { suite: 'M26C · OOD Exact Copy (v1.2)', scale: '0% KV · K=24 OOD', hw: 'A100-80GB', headline: '80.08% Exact Copy at 0% KV', rival: 'GPT (100% KV) 11.33%' },
+      { suite: 'M29C · Bank Law (v1.3)', scale: '1 → 16 Banks', hw: 'A100-80GB', headline: '96.2% (128kv) · 79.0% (256kv OOD)', rival: '1-bank 40.8% / 20.5%' },
+      { suite: 'M30 · World Models (v1.3)', scale: '1.56M Visual QF', hw: 'A100-80GB', headline: 'Push-T 0.9965 · Reacher 0.9736 · Pend 0.991', rival: 'All 5 Rivals 0.495–0.749', highlight: true },
+      { suite: 'M23R_24R · Visual MPC (v1.2)', scale: '6-Model Race', hw: 'A100-40GB', headline: 'Reacher 50.0% (#1) · Push-T −14.2% (#1) · AUROC 0.986–1.00', rival: 'EMA-JEPA 45.8% · Best Rival 0.597–0.942' },
+      { suite: 'M06_M07 · LLM Gate', scale: 'Qwen2.5-1.5B', hw: 'A100-80GB', headline: '38.7% Token Savings vs Maj4 (GSM-Symbolic)', rival: 'Base-1.5B Greedy & Maj4' }
     ], [
       { key: 'suite', label: 'Protocol Suite', num: false },
       { key: 'scale', label: 'Scale / Regime', num: false },
@@ -854,7 +857,7 @@
       colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
       onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'],
       values: [100, 98, 83]
-    }, { maxVal: 100 });
+    }, { maxVal: 100, compact: true });
     renderFigureCaption('cap10', { fig: 'FIG. 10', caption: 'Mind 1.3 flagship headline metrics across M29 and M30.', cols: [{ label: 'Metric', num: false }, { label: 'Result', num: true }], getRows: () => [['Push-T H4-Flip AUROC', '99.65%'], ['S₅ T128 OOD (16×)', '97.92%'], ['131M Hybrid KV Freed', '83.3% (#1 PPL)']] });
 
     C.renderReceiptsTable('mndReceipts', RECEIPTS.map(r => ({ id: r.id, hw: `${r.hw} · ${r.pillar}`, summary: r.summary, sha256: r.sha256, scheme: 'Ed25519' })));
@@ -869,14 +872,15 @@
       { title: 'M30B · Push-T Visual QF Wrong-Action Verifier', group: 'M30 World Model', groupKey: 'm30', hw: 'A100-80GB', metricA: '0.9965 AUROC', metricB: 'All 5 Rivals 0.495–0.516', scorePct: 99.7, detail: '3-seed H4_flip 0.9965 · H4_rand 0.9702 · H1_flip 0.9498', proof: M30_SHA, highlight: true },
       { title: 'M30B · Reacher Visual QF Wrong-Action Verifier', group: 'M30 World Model', groupKey: 'm30', hw: 'A100-80GB', metricA: '0.9736 AUROC', metricB: 'EMA-JEPA 0.749 · Others ~0.50', scorePct: 97.4, detail: '3-seed H4_flip 0.9736 · OOD R² 0.4374 (#1)', proof: M30_SHA, highlight: true },
       { title: 'M30A · Pendulum Leapfrog+IDM Verifier', group: 'M30 World Model', groupKey: 'm30', hw: 'A100-80GB', metricA: '0.9907 AUROC', metricB: 'LeJEPA 0.940 · EMA 0.907', scorePct: 99.1, detail: '3-seed H4_flip 0.9907 · H4_rand 0.9643 · H4_off 1.000', proof: M30_SHA },
-      { title: 'M25R_M26R · Mind 1.2 Preregistered Kernel & LM', group: 'Mind 1.2', groupKey: 'v12', hw: 'A100-80GB', metricA: 'Gate0 PASS', metricB: 'CUDA-Graph err 0.0', scorePct: 100.0, detail: 'Chunked WY fwd 1.1e-6 · bwd 3.3e-6 · inplace decode 1.2e-6', proof: '40435bed5b1c050b282206cbebc8cc5597a62ef4801c526998fb8e6e9032c745' },
-      { title: 'M23R_M24R · Mind 1.2 3-Env Control Suite', group: 'Mind 1.2', groupKey: 'v12', hw: 'A100-40GB', metricA: '3-Seed Signed', metricB: 'Preregistered Protocol', scorePct: 95.0, detail: 'Pendulum, Reacher & Push-T baseline suite preceding v1.3', proof: 'd900abe68bd78baa541d1fde5faf0b926ec0686e1e9d65fa2361f9f981168207' },
+      { title: 'M25R · Mind 1.2 16K B=32 on 40GB A100 (V4 PASS) & VRAM (V5)', group: 'Mind 1.2', groupKey: 'v12', hw: 'A100-40/80GB', metricA: '9,459.5 tok/s', metricB: '11.07 GB · GPT OOM', scorePct: 95.0, detail: 'Train VRAM cut 33.4 GB (v1.1) → 12.89 GB hybrid / 13.48 GB pure (vs Mamba 16.9 GB); CUDA-Graph err 0.0', proof: '40435bed5b1c050b282206cbebc8cc5597a62ef4801c526998fb8e6e9032c745', highlight: true },
+      { title: 'M26C · Mind 1.2 Exact OOD Copy at 0% KV (K=24)', group: 'Mind 1.2', groupKey: 'v12', hw: 'A100-80GB', metricA: '80.08% Exact', metricB: 'GPT (100% KV) 11.33%', scorePct: 80.1, detail: '7.1× higher zero-shot OOD associative copy than full-KV Transformer', proof: '40435bed5b1c050b282206cbebc8cc5597a62ef4801c526998fb8e6e9032c745' },
+      { title: 'M23R_M24R · Mind 1.2 Verifier (V1) & Visual OOD Planning (#1)', group: 'Mind 1.2', groupKey: 'v12', hw: 'A100-40GB', metricA: '0.986 / 1.00 / 1.00', metricB: 'Reacher 50% #1 · Push-T −14.2%', scorePct: 99.5, detail: '3-env 4-step AUROC vs best rival 0.942/0.666/0.597; Reacher MPC 50% (#1 vs EMA-JEPA 45.8%)', proof: 'd900abe68bd78baa541d1fde5faf0b926ec0686e1e9d65fa2361f9f981168207' },
       { title: 'M06_M07 · Qwen2.5-1.5B GSM-Symbolic Adaptive Gate', group: 'Foundation', groupKey: 'v12', hw: 'A100-80GB', metricA: '38.7% Tokens Saved', metricB: 'vs Maj4 Sampling', scorePct: 80.0, detail: '1,200 train · 160 eval/split across GSM8K & GSM-Symbolic main/p1', proof: '9e958babfe13918ddbc3384506dbc63d662173f711c9ede9fe0ef793afae762f' }
     ];
     C.renderMasterLedger({
       hostId: 'mndLedger', filterId: 'mndLedgerFilters', searchId: 'mndLedgerSearch', countId: 'mndLedgerCount', csvBtnId: 'mndCsvBtn',
       csvName: 'ns3-mind-verified-ledger.csv', rows: ledgerRows,
-      filters: [{ id: 'all', label: 'All (12)' }, { id: 'm29', label: 'M29 Seq/LM' }, { id: 'm30', label: 'M30 World Models' }, { id: 'v12', label: 'v1.2 & Prior' }]
+      filters: [{ id: 'all', label: 'All (13)' }, { id: 'm29', label: 'M29 Seq/LM' }, { id: 'm30', label: 'M30 World Models' }, { id: 'v12', label: 'v1.2 & Prior' }]
     });
 
     initReveal({ s01: () => matApi.reveal(), s02: () => stackApi.reveal(), s03: () => dumbApi.reveal(), s04: () => sigBars.reveal(), s10: () => closeBars.reveal() });

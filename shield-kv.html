@@ -545,8 +545,8 @@
       { id: 'KV07 PartC', target: 'Qwen2.5-7B-Instruct (7.61B)', hw: 'NVIDIA L4', result: '12/12 + 6/6 Live · 1.96% VRAM · 16× Rollback', scope: 'Frontier 7B Qualification', highlight: true },
       { id: 'KV07 PartB', target: 'vLLM & TRT-LLM 5D + Triton', hw: 'NVIDIA L4', result: '239.7 GB/s (80% BW) · 1.57% Parity · 5.46 ms', scope: 'Native 5D Paged Adapters', highlight: true },
       { id: 'KV07 PartA', target: 'TinyLlama-1.1B (v0.2 vs v0.1)', hw: 'NVIDIA L4', result: '9.97× Faster Clean Decode (94.9 vs 945.9 ms)', scope: 'On-GPU Triton Speedup' },
-      { id: 'KV06', target: 'TinyLlama-1.1B GPU Baseline', hw: 'NVIDIA L4', result: '0 Clean FP · 1.000 Top-1 · 3.93% (B=32)', scope: 'v0.1rc1 GPU Qualification' },
-      { id: 'KV01–KV05', target: 'SmolLM2-135M & Pythia-160M', hw: 'CPU', result: '100/100 Stress · 0 Leaks · 1.56 ms Repair', scope: 'Full Fault, Radix & Rollback CPU Suite' }
+      { id: 'KV06', target: 'TinyLlama-1.1B-Chat (512–2048 ctx)', hw: 'NVIDIA L4', result: '12/12 + 60/60 (100%) · 18/18 (1.72 ms) · 1,299× Repair · 32× Rollback · 32/32 Live', scope: '1B Frontier GPU Qualification', highlight: true },
+      { id: 'KV01–KV05', target: 'SmolLM2-135M & Pythia-160M', hw: 'CPU', result: '12/12 + 100/100 (100%) · 30/30 (1.56 ms) · FP64 5.55e-17 · 24/24 Live', scope: 'Full Fault, Radix & Rollback CPU Suite' }
     ], [
       { key: 'id', label: 'Suite', num: false },
       { key: 'target', label: 'Model / Runtime', num: false },
@@ -811,7 +811,7 @@
       colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
       onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'],
       values: [100, 98, 80]
-    }, { maxVal: 100 });
+    }, { maxVal: 100, compact: true });
     renderFigureCaption('cap10', { fig: 'FIG. 10', caption: 'Summary Shield KV 0.2.0 qualification scores from KV07.', cols: [{ label: 'Metric', num: false }, { label: 'Score', num: true }], getRows: () => [['All-6 Fault Detection', '100%'], ['VRAM Saved vs DMR', '98.04% (1.96% OH)'], ['L4 Peak HBM Utilized', '80.0% (239.7 GB/s)']] });
 
     C.renderReceiptsTable('kvReceipts', [
@@ -828,14 +828,15 @@
       { title: 'KV07 PartB · Triton HBM Scan (1K / 2K / 4K Context)', group: 'KV07 Triton', groupKey: 'triton', hw: 'NVIDIA L4', metricA: '239.7 GB/s', metricB: '0.30 / 0.61 / 0.98 ms', scorePct: 80.0, detail: '80% of physical L4 peak HBM bandwidth (1,792 blocks)', proof: KV07_SHA, highlight: true },
       { title: 'KV07 PartB · Native vLLM & TRT-LLM 5D Paged Adapters', group: 'KV07 Triton', groupKey: 'triton', hw: 'NVIDIA L4', metricA: '1.569% Parity', metricB: '5.46 ms F2 Exact Repair', scorePct: 98.4, detail: 'F5 swap caught & F6 quarantined on native 5D tensor layouts', proof: KV07_SHA },
       { title: 'KV07 PartA · v0.2 Triton vs v0.1 Legacy Decode Speedup', group: 'KV07 Triton', groupKey: 'triton', hw: 'NVIDIA L4', metricA: '9.97× Faster', metricB: '94.9 vs 945.9 ms/tok (1K)', scorePct: 90.0, detail: '0 clean FP · 1.000 Top-1 agreement · KL 9.7e-7 nats', proof: KV07_SHA },
-      { title: 'KV06 · TinyLlama-1.1B Clean GPU Qualification', group: 'KV06 1B L4', groupKey: 'kv06', hw: 'NVIDIA L4', metricA: '0 Clean FP', metricB: '1.000 Top-1 · 3.93% OH', scorePct: 96.1, detail: 'Ctx 512/1024, B=32/64 · KL 1.07e-6 nats', proof: KV06_SHA },
-      { title: 'KV02 · 100-Trial Randomized Stress Qualification', group: 'KV01–KV05 CPU', groupKey: 'cpu', hw: 'CPU', metricA: '100 / 100', metricB: '0 Leaks · 1.56 ms Repair', scorePct: 100.0, detail: '30/30 bounded exact in-page repairs · 100/100 top-1 exact', proof: KV01_SHA },
-      { title: 'KV01–KV03 · SmolLM2-135M & Pythia-160M Full Matrix', group: 'KV01–KV05 CPU', groupKey: 'cpu', hw: 'CPU', metricA: '24 / 24 Caught', metricB: '10× Rollback (32 vs 320)', scorePct: 100.0, detail: '117.66-bit binding orbit entropy · 0 clean FP across both archs', proof: KV01_SHA }
+      { title: 'KV06 · TinyLlama-1.1B GPU Fault Matrix & 60-Trial Stress', group: 'KV06 1B L4', groupKey: 'kv06', hw: 'NVIDIA L4', metricA: '12/12 + 60/60', metricB: '1,299× Repair · 32× Rollback', scorePct: 100.0, detail: '18/18 exact CUDA repairs (1.72 ms med); 2.04× faster late rollback; 32/32 live recovery; 1.57% parity (2.36% all-in B=64)', proof: KV06_SHA, highlight: true },
+      { title: 'KV06 · TinyLlama-1.1B Clean GPU Profiles (512–2048 ctx)', group: 'KV06 1B L4', groupKey: 'kv06', hw: 'NVIDIA L4', metricA: '0 Clean FP', metricB: '1.000 Top-1 · 2.36% (B=64)', scorePct: 97.6, detail: 'Ctx 512/1024/2048, B=32/64 · KL 1.07e-6 nats', proof: KV06_SHA },
+      { title: 'KV02 · 100-Trial Randomized Stress Qualification', group: 'KV01–KV05 CPU', groupKey: 'cpu', hw: 'CPU', metricA: '100 / 100', metricB: '0 Leaks · 1.56 ms Repair', scorePct: 100.0, detail: '30/30 bounded exact in-page repairs · 100/100 top-1 exact · 24/24 live CPU recovery', proof: KV01_SHA },
+      { title: 'KV01–KV03 · SmolLM2-135M & Pythia-160M Full Matrix', group: 'KV01–KV05 CPU', groupKey: 'cpu', hw: 'CPU', metricA: '24 / 24 Caught', metricB: 'FP64 5.55e-17 · 10× Rollback', scorePct: 100.0, detail: '117.66-bit binding orbit entropy · 0 clean FP across both archs · 8/8 Radix quarantine', proof: KV01_SHA }
     ];
     C.renderMasterLedger({
       hostId: 'kvLedger', filterId: 'kvLedgerFilters', searchId: 'kvLedgerSearch', countId: 'kvLedgerCount', csvBtnId: 'kvCsvBtn',
       csvName: 'ns3-shield-kv-verified-ledger.csv', rows: ledgerRows,
-      filters: [{ id: 'all', label: 'All (10)' }, { id: 'kv07', label: 'KV07 7.61B' }, { id: 'triton', label: 'Triton & 5D' }, { id: 'kv06', label: 'KV06 1B' }, { id: 'cpu', label: 'KV01–05 CPU' }]
+      filters: [{ id: 'all', label: 'All (11)' }, { id: 'kv07', label: 'KV07 7.61B' }, { id: 'triton', label: 'Triton & 5D' }, { id: 'kv06', label: 'KV06 1B L4' }, { id: 'cpu', label: 'KV01–05 CPU' }]
     });
 
     initReveal({ s01: () => matApi.reveal(), s02: () => stackApi.reveal(), s03: () => dumbApi.reveal(), s04: () => sigBars.reveal(), s10: () => closeBars.reveal() });

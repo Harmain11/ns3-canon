@@ -193,6 +193,7 @@
                 <button type="button" class="seg-btn" data-bench-regime="llama8b" aria-pressed="true">8.03B Llama-3.1 (LC10)</button>
                 <button type="button" class="seg-btn" data-bench-regime="qwen7b" aria-pressed="false">7.61B Qwen2.5 (LC09)</button>
                 <button type="button" class="seg-btn" data-bench-regime="blind8b" aria-pressed="false">Blind-R 8B vs Raw</button>
+                <button type="button" class="seg-btn" data-bench-regime="families5" aria-pressed="false">All 5 Model Families</button>
               </div>
             </div>
             <div id="linDumbbell"></div>
@@ -554,12 +555,12 @@
     ], { capId: 'cap02', fig: 'FIG. 02', caption: 'Distribution of the 76 frontier 7.61B/8.03B forensic cases across LC09 and LC10.', onHover: k => matApi.highlightGroup(k) });
 
     C.renderDirectoryTable('linSuites', [
-      { id: 'LC10', model: 'Meta-Llama-3.1-8B (8.03B)', hw: 'A100-40GB', result: 'AUROC 1.000 · 0/50 FP · 3/3 Colluders', scope: 'Cross-Family, FPR50, Dual-Lock, Adaptive', highlight: true },
-      { id: 'LC09', model: 'Qwen2.5-7B (7.61B)', hw: 'NVIDIA L4', result: '+0.9842 Blind · +0.9659 Ex-Merge Gap', scope: '15.35 GB Streaming · 152K Vocab Destroy', highlight: true },
-      { id: 'LC08', model: 'TinyLlama-1.1B (1.10B)', hw: 'NVIDIA L4', result: '100% Shifted Layer Graft (0 FP)', scope: 'Multi-Layer Streaming & Graft Localization' },
-      { id: 'LC06', model: 'Multi-Arch Dual-Lock', hw: 'CPU / GPU', result: '100% AUTH vs TransMark/SignOrbit 50%', scope: '64-bit Authenticated Weight Licensing' },
-      { id: 'LC05', model: 'Shared-Base Fine-Tune Suite', hw: 'CPU / GPU', result: '100% Separation vs HuRef/RawDelta', scope: 'SmolLM2-135M, Pythia-160M, TinyLlama-1.1B' },
-      { id: 'LC04', model: 'Blind Canonical + Boundary', hw: 'CPU', result: '+0.91 to +0.99 Gap across 5 Families', scope: 'Full 9-Symmetry Invariance & Precision Audit' }
+      { id: 'LC10', model: 'Meta-Llama-3.1-8B (8.03B)', hw: 'A100-40GB', result: '+0.9856 Blind · AUROC 1.000 · 0/50 FP · 3/3 Colluders', scope: 'Cross-Family, FPR50, Dual-Lock, 15 Adaptive', highlight: true },
+      { id: 'LC09', model: 'Qwen2.5-7B (7.61B)', hw: 'NVIDIA L4', result: '+0.9842 Blind · +0.9659 Ex-Merge · 9/9 Dual-Lock vs TransMark 6/9', scope: '15.35 GB Streaming · 152K Vocab Destroy', highlight: true },
+      { id: 'LC08', model: 'TinyLlama-1.1B (1.10B)', hw: 'NVIDIA L4', result: '+0.9675 Blind · 4/4 Grafts (0/18 FP) · +0.9918 Shared-Base · 100% Dual-Lock', scope: 'Streaming · Shifted Grafts · NF4+32K Vocab', highlight: true },
+      { id: 'LC06', model: 'SmolLM2-135M Dual-Lock', hw: 'CPU / GPU', result: '8/8 (100%) AUTH (1.42e-5 KL) vs TransMark 39–61% / SignOrbit 45–59%', scope: '64-bit Authenticated Buyer Attribution' },
+      { id: 'LC05 v2', model: 'SmolLM2-135M Shared-Base', hw: 'CPU', result: '+0.6590 Gap (7/7 Stolen, 0/7 FP) vs Raw −0.009 / Spectral −0.104', scope: '14-Case LoRA, NF4, 70/30 Merge, 4×LR Sibling' },
+      { id: 'LC04', model: 'SmolLM2-135M & Pythia-160M', hw: 'CPU', result: '+0.9485 / +0.9115 Gap · 6/6 & 4/4 Shifted Grafts (0 FP) · 1.000 Vocab Destroy', scope: 'GQA/SwiGLU & MHA/LayerNorm vs 4 Competitors' }
     ], [
       { key: 'id', label: 'Suite', num: false },
       { key: 'model', label: 'Frontier Target', num: false },
@@ -603,6 +604,18 @@
           { label: 'NF4 4-bit + Full 9-Sym', short: 'NF4 + 9-Sym', ns3: 0.9918, base: 0.0001, badge: '0.9918 (z=93.6σ)', sub: 'Survives 4-bit quantization + full symmetry laundering' },
           { label: '30% Prune + Full 9-Sym', short: 'Prune + 9-Sym', ns3: 0.9889, base: 0.0002, badge: '0.9889 (z=93.3σ)', sub: 'Survives 30% structured/unstructured weight removal' },
           { label: 'Independent Control (1−s)', short: 'Control Safe', ns3: 0.9856, base: 0.0065, badge: '0.0144 score', sub: 'NS³ scores 0.0144 vs Spectral COLM false positive 0.9935' }
+        ]
+      },
+      families5: {
+        title: 'All 5 Pretrained Model Families · Usable Whole-Model Lineage Gap (LC04–LC10)',
+        leftLabel: 'NS³ Lineage Gap', rightLabel: 'Best Competitor Gap',
+        xMin: -0.1, xMax: 1.05, ticks: [0, 0.25, 0.5, 0.75, 1], fmtTick: v => `+${v.toFixed(2)}`, fmtVal: v => (v >= 0 ? '+' : '') + v.toFixed(4),
+        rows: [
+          { label: 'LC10 · Meta-Llama-3.1-8B (8.03B)', short: 'Llama-3.1-8B', ns3: 0.9856, base: 0.0060, badge: '+0.9856 vs +0.006', sub: '128K vocab destroy = 1.0000; Spectral FP=0.9935', highlight: true },
+          { label: 'LC09 · Qwen2.5-7B (7.61B)', short: 'Qwen2.5-7B', ns3: 0.9842, base: 0.0010, badge: '+0.9842 vs +0.001', sub: '152K vocab destroy = 1.0000; 15.35 GB L4 streaming', highlight: true },
+          { label: 'LC08 · TinyLlama-1.1B (L4)', short: 'TinyLlama-1.1B', ns3: 0.9675, base: -0.0004, badge: '+0.9675 · 4/4 Graft', sub: '4/4 exact shifted grafts (0/18 FP); 21/21 interior=1.000' },
+          { label: 'LC04 · SmolLM2-135M (GQA)', short: 'SmolLM2-135M', ns3: 0.9485, base: -0.0007, badge: '+0.9485 · 6/6 Graft', sub: '6/6 shifted grafts (0/24 FP) vs EmbedProc/ReBasin/COLM' },
+          { label: 'LC04 · Pythia-160M (MHA/LN)', short: 'Pythia-160M', ns3: 0.9115, base: -0.0003, badge: '+0.9115 · 4/4 Graft', sub: '4/4 shifted grafts (0/8 FP) vs twin seed2 control' }
         ]
       }
     }, { defaultKey: 'llama8b', btnSelector: '[data-bench-regime]', capId: 'cap03', fig: 'FIG. 03', caption: 'Head-to-head separation gap and attack survival across 8.03B Meta-Llama-3.1 and 7.61B Qwen2.5.' });
@@ -877,7 +890,7 @@
       colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
       onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'],
       values: [100, 100, 100]
-    }, { maxVal: 100 });
+    }, { maxVal: 100, compact: true });
     renderFigureCaption('cap10', { fig: 'FIG. 10', caption: 'Summary pass rates across Blind-R, Shared-Base FPR50, and 100-Buyer Collusion.', cols: [{ label: 'Gate', num: false }, { label: 'Score', num: true }], getRows: () => [['8B Blind-R 9-Sym+Vocab', '100%'], ['50 Innocent Exonerated', '100% (0/50 FP)'], ['3-Buyer Collusion + NF4', '100% (3/3)']] });
 
     C.renderReceiptsTable('linReceipts', [
@@ -897,12 +910,16 @@
       { title: 'Meta-Llama-3.1-8B · A2 Jitter Boundary σ=0.10 (Disclosed)', group: 'LC10 Boundary', groupKey: 'adaptive', hw: 'A100-40GB', metricA: '75.0% bits', metricB: '+0.165 ΔPPL (Boundary)', scorePct: 75.0, detail: 'Honest limit: σ≤0.05 is 100% AUTH; σ=0.10 fails Dual-Lock', proof: LC10_SHA },
       { title: 'Qwen2.5-7B · Blind-R 9-Sym + 152K Vocab Destroy', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '1.0000', metricB: 'Raw 0.0001 · z=88.2σ', scorePct: 100.0, detail: '15.35 GB peak streaming VRAM on 22 GB L4', proof: LC09_SHA, highlight: true },
       { title: 'Qwen2.5-7B · Shared-Base NF4 + 9-Sym vs Math-7B Sibling', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '0.9837', metricB: 'Gap +0.9659 ex-merge', scorePct: 98.4, detail: 'Qwen2.5-Math-7B cleared at 0.013 (HuRef FP 0.995)', proof: LC09_SHA },
-      { title: 'Qwen2.5-7B · Shared-Base 30% Pruned & LoRA+NF4', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '0.9789–0.9838', metricB: 'Raw Delta 0.168–0.178', scorePct: 98.1, detail: 'All 7 stolen attacks detected; all 5 innocent controls cleared', proof: LC09_SHA }
+      { title: 'Qwen2.5-7B · Shared-Base 30% Pruned & LoRA+NF4', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '0.9789–0.9838', metricB: 'Raw Delta 0.168–0.178', scorePct: 98.1, detail: 'All 7 stolen attacks detected; all 5 innocent controls cleared', proof: LC09_SHA },
+      { title: 'Qwen2.5-7B · Dual-Lock 9-Attack Licensing Suite', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '9 / 9 (100%)', metricB: 'TransMark 6/9 (45.3% 9-sym)', scorePct: 100.0, detail: 'Clean, 9-Sym, BF16, NF4, INT4, LoRA, 30% Prune, 50/50 Merge, 9-Sym+NF4 · 0 FP', proof: LC09_SHA, highlight: true },
+      { title: 'TinyLlama-1.1B · LC08 Whole-Model, Grafts & Shared-Base', group: 'LC04–08 Suite', groupKey: 'lc0408', hw: 'NVIDIA L4', metricA: '+0.9675 / +0.9918', metricB: '4/4 Grafts (0/18 FP) · 100% DL', scorePct: 98.8, detail: 'Dual-Lock 100% AUTH under NF4 + 32K Vocab Replace vs TransMark 46.9% / SignOrbit 50%', proof: LC09_SHA, proofPrefix: 'Suite', tag: 'QUALIFIED' },
+      { title: 'SmolLM2-135M · LC04/LC05/LC06 Full 3-Engine Qualification', group: 'LC04–08 Suite', groupKey: 'lc0408', hw: 'CPU', metricA: '+0.9485 / 8/8 DL', metricB: '6/6 Grafts (0/24 FP) · 7/7 SB', scorePct: 99.0, detail: 'Shared-base +0.6590 gap (0/7 FP); Dual-Lock 8/8 AUTH (1.42e-5 KL) vs TransMark 39–61%', proof: LC09_SHA, proofPrefix: 'Suite', tag: 'QUALIFIED' },
+      { title: 'Pythia-160M · LC04 MHA/LayerNorm Cross-Architecture', group: 'LC04–08 Suite', groupKey: 'lc0408', hw: 'CPU', metricA: '+0.9115 Gap', metricB: '4/4 Grafts (0/8 FP) · 1.00 Vocab', scorePct: 97.7, detail: 'Seed1 vs twin seed2; EmbedProc −0.0078, Git Re-Basin −0.0003, Spectral −0.0612', proof: LC09_SHA, proofPrefix: 'Suite', tag: 'QUALIFIED' }
     ];
     C.renderMasterLedger({
       hostId: 'linLedger', filterId: 'linLedgerFilters', searchId: 'linLedgerSearch', countId: 'linLedgerCount', csvBtnId: 'linCsvBtn',
       csvName: 'ns3-lineage-verified-ledger.csv', rows: ledgerRows,
-      filters: [{ id: 'all', label: 'All (12)' }, { id: 'lc10', label: 'LC10 8B' }, { id: 'adaptive', label: 'Adaptive & Collusion' }, { id: 'lc09', label: 'LC09 7B' }]
+      filters: [{ id: 'all', label: 'All (16)' }, { id: 'lc10', label: 'LC10 8B' }, { id: 'adaptive', label: 'Adaptive & Collusion' }, { id: 'lc09', label: 'LC09 7B' }, { id: 'lc0408', label: 'LC04–08 (135M–1.1B)' }]
     });
 
     initReveal({ s01: () => matApi.reveal(), s02: () => stackApi.reveal(), s03: () => dumbApi.reveal(), s04: () => sigBars.reveal(), s10: () => closeBars.reveal() });

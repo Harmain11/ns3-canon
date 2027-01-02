@@ -1,6 +1,8 @@
 :root {
   /* Derived theme-agnostic tokens (--violet/--vermilion/--magenta mean data series A/B/C) */
   --band-hairline: color-mix(in srgb, var(--white) 45%, transparent);
+  --paper-2: var(--paper-raised);
+  --rule-strong: color-mix(in srgb, var(--ink) 28%, var(--rule));
   --band-rule: color-mix(in srgb, var(--white) 25%, transparent);
   --band-progress: color-mix(in srgb, var(--white) 60%, transparent);
   --grid-line: color-mix(in srgb, var(--violet) 15%, transparent);
@@ -815,14 +817,15 @@ main { width: 100%; }
     background: var(--rule);
     pointer-events: none;
   }
-  .page-left { grid-column: 1 / 7; padding-right: var(--s-3); }
-  .page-right { grid-column: 7 / 13; padding-left: var(--s-3); }
-  .page-full { grid-column: 1 / 13; }
+  .page-left { grid-column: 1 / 7; padding-right: var(--s-3); min-width: 0; max-width: 100%; }
+  .page-right { grid-column: 7 / 13; padding-left: var(--s-3); min-width: 0; max-width: 100%; }
+  .page-full { grid-column: 1 / 13; min-width: 0; max-width: 100%; }
 }
 @media (max-width: 1023px) {
-  .page-left, .page-right, .page-full { grid-column: 1 / 13; }
+  .page-left, .page-right, .page-full { grid-column: 1 / 13; min-width: 0; max-width: 100%; }
   .page-headline-first { order: -1; }
 }
+details { min-width: 0; max-width: 100%; }
 
 /* Typographic hierarchy */
 .kicker {
@@ -1326,14 +1329,21 @@ main { width: 100%; }
   gap: 0;
   align-items: end;
   border-bottom: 1.5px solid var(--ink);
+  overflow: hidden;
 }
 .rot-bars-stage--outlook {
-  height: clamp(230px, 38svh, 330px);
-  margin-top: var(--s-5);
+  height: clamp(240px, 34svh, 310px);
+  margin-top: var(--s-4);
 }
-.rot-bars-stage--outlook .rot-num-text { font-size: clamp(60px, 8.2vw, 148px); }
+.rot-bars-stage .rot-num-text { font-size: clamp(56px, 6.8vw, 108px); }
+.rot-bars-stage .rot-num-text.is-wide { font-size: clamp(46px, 5.4vw, 84px); }
+.rot-bars-stage--outlook .rot-num-text { font-size: clamp(48px, 5.6vw, 86px); }
+.rot-bars-stage--outlook .rot-num-text.is-wide { font-size: clamp(40px, 4.5vw, 68px); }
 @media (max-width: 767px) {
-  .rot-bars-stage--outlook .rot-num-text { font-size: clamp(56px, 20vw, 96px); }
+  .rot-bars-stage .rot-num-text { font-size: clamp(48px, 14vw, 84px); }
+  .rot-bars-stage .rot-num-text.is-wide { font-size: clamp(40px, 11vw, 68px); }
+  .rot-bars-stage--outlook .rot-num-text { font-size: clamp(44px, 13vw, 76px); }
+  .rot-bars-stage--outlook .rot-num-text.is-wide { font-size: clamp(36px, 10.5vw, 62px); }
 }
 .rot-bar-btn {
   appearance: none;
@@ -2143,10 +2153,30 @@ dialog.theme-panel.is-open::backdrop {
   color: var(--ink-2);
 }
 .receipt-table-wrap {
-  overflow-x: auto;
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  max-height: 360px;
   margin-top: var(--s-3);
   border: 1px solid var(--rule);
   border-radius: 4px;
+  background: var(--paper-raised);
+}
+.receipt-table-wrap .data-table {
+  width: 100%;
+  min-width: 520px;
+}
+.receipt-table-wrap .data-table th,
+.receipt-table-wrap .data-table td {
+  padding: 8px 10px;
+  font-size: 12px;
+  vertical-align: top;
+}
+.receipt-table-wrap .data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper-raised);
 }
 .stage-cards {
   display: grid;

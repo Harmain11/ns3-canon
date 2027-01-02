@@ -417,7 +417,8 @@ function renderRotatedBars(container, data, opts = {}) {
       class: 'rot-num-anchor',
       style: `transition-delay:${REDUCED_MOTION ? 0 : idx * 60 + 280}ms;`
     });
-    const numText = el('span', { class: 'rot-num-text is-active', text: `${val}%` });
+    const wideCls = String(val).length >= 3 ? ' is-wide' : '';
+    const numText = el('span', { class: `rot-num-text is-active${wideCls}`, text: `${val}%` });
     anchor.appendChild(numText);
 
     const onColor = (data.onColors && data.onColors[idx]) || 'var(--ink)';
@@ -426,7 +427,7 @@ function renderRotatedBars(container, data, opts = {}) {
       style: `transition-delay:${REDUCED_MOTION ? 0 : idx * 60 + 280}ms;`
     });
     const numTextIn = el('span', {
-      class: 'rot-num-text is-active',
+      class: `rot-num-text is-active${wideCls}`,
       style: `color:${onColor};`,
       text: `${val}%`
     });
@@ -483,10 +484,15 @@ function renderRotatedBars(container, data, opts = {}) {
   }
 
   function swapNum(anchor, curEl, newStr, extraStyle) {
-    if (REDUCED_MOTION) { curEl.textContent = newStr; return curEl; }
+    const isWide = newStr.length >= 4;
+    if (REDUCED_MOTION) {
+      curEl.textContent = newStr;
+      curEl.classList.toggle('is-wide', isWide);
+      return curEl;
+    }
     curEl.classList.remove('is-active');
     curEl.classList.add('is-exiting');
-    const fresh = el('span', { class: 'rot-num-text is-entering', style: extraStyle || null, text: newStr });
+    const fresh = el('span', { class: `rot-num-text is-entering${isWide ? ' is-wide' : ''}`, style: extraStyle || null, text: newStr });
     anchor.appendChild(fresh);
     void fresh.offsetWidth;
     fresh.classList.remove('is-entering');
