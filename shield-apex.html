@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<!--
+  NS³ Inventions · NS³ Shield Apex — Non-Confidential Evaluation Dossier
+  Strictly aligned with the 17 December 2026 Owner-Review Non-Confidential Commercial Drafts.
+  Zero confidential internals, zero unapproved benchmarks, zero production certification claims.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6C50F6">
+  <script>
+    (function () {
+      var ids = ['lavender-press','newsprint','night-edition','gazette-mono','swiss-poster','forest-ochre','riso-pastel'];
+      var t = 'lavender-press';
+      try {
+        var s = localStorage.getItem('ns3.inventions.theme.v1') || localStorage.getItem('ns3.canon.theme.v1') || localStorage.getItem('folio.theme.v1');
+        if (ids.indexOf(s) > -1) t = s;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <title>NS³ Inventions · NS³ Shield Apex — Non-Confidential Evaluation Dossier</title>
+  <meta name="description" content="Non-confidential evaluation overview for NS³ Shield Apex: software-defined model weight integrity checking, bounded recovery evaluation protocol, honest scope boundaries, and verified non-confidential document digests.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236C50F6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='600' font-size='13' fill='%23FFFFFF'%3ENS%C2%B3%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./folio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="band" role="banner">
+    <div class="band-inner">
+      <div class="band-left">
+        <span class="band-folio num" id="bandFolioLeft">002</span>
+        <span class="band-running" id="bandTitle">Overview</span>
+      </div>
+      <div class="band-logo-wrap" aria-hidden="true">
+        <span class="logotype logotype--band">
+          <span class="logotype-brand">NS³ Shield Apex</span><span class="logotype-rule"></span><span class="logotype-title">Evaluation Dossier</span><span class="logotype-year">Non-Conf.</span>
+        </span>
+      </div>
+      <div class="band-right">
+        <nav class="pager-nav" aria-label="Sections" aria-keyshortcuts="j k 1 2 3 4 5 6 7 g Escape">
+          <span class="pager-label">Section</span>
+          <ol class="pager-list pager-desktop" id="pagerList">
+            <span class="pager-circle" id="pagerCircle" aria-hidden="true"></span>
+            <li><a class="pager-link" href="#s01" data-sec="0" aria-label="Section 1: Overview" aria-current="true">01</a></li>
+            <li><a class="pager-link" href="#s02" data-sec="1" aria-label="Section 2: Operating Question">02</a></li>
+            <li><a class="pager-link" href="#s03" data-sec="2" aria-label="Section 3: Eval Protocol">03</a></li>
+            <li><a class="pager-link" href="#s04" data-sec="3" aria-label="Section 4: Scope &amp; Gates">04</a></li>
+            <li><a class="pager-link" href="#s05" data-sec="4" aria-label="Section 5: Accounting Worksheet">05</a></li>
+            <li><a class="pager-link" href="#s06" data-sec="5" aria-label="Section 6: Buyer FAQ">06</a></li>
+            <li><a class="pager-link" href="#s07" data-sec="6" aria-label="Section 7: Manifest &amp; NDA">07</a></li>
+          </ol>
+          <div class="pager-mobile">
+            <button type="button" class="pager-step" id="pagerPrev" aria-label="Previous section">←</button>
+            <button type="button" class="pager-toggle" id="pagerToggle" aria-expanded="false" aria-controls="pagerMenu">
+              Section <span class="num" id="pagerMobileNum">01</span> / 07
+            </button>
+            <button type="button" class="pager-step" id="pagerNext" aria-label="Next section">→</button>
+          </div>
+        </nav>
+        <span class="band-folio num" id="bandFolioRight">003</span>
+        <span class="band-sep" aria-hidden="true"></span>
+        <button type="button" class="band-btn" id="themePanelBtn" aria-expanded="false" aria-controls="themePanel" aria-haspopup="dialog">
+          <span class="band-btn-glyph" aria-hidden="true"></span>
+          <span class="band-btn-label">Control panel</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <div class="pager-dropdown" id="pagerMenu" hidden><ol id="pagerDropdownList"></ol></div>
+  <div class="grid-overlay" id="gridOverlay" aria-hidden="true"><div class="grid-overlay-inner"><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div></div></div>
+
+  <main id="main">
+    <!-- SECTION 01: OVERVIEW -->
+    <section class="spread" id="s01" aria-labelledby="h01" data-sec-index="0" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <div class="hero-kicker">
+              <span class="logotype logotype--hero">
+                <span class="logotype-brand">NS³ Shield Apex</span><span class="logotype-rule"></span><span class="logotype-title">Evaluation Overview</span><span class="logotype-year">Non-Conf.</span>
+              </span>
+            </div>
+            <h1 class="display" id="h01" tabindex="-1">An evaluation candidate for checking model weights and withholding unsafe responses.</h1>
+            <p class="lede">If a deployed model changes unexpectedly, can the service restore the affected weights within a defined limit — or withhold the response safely? Shield Apex addresses this decision in software alongside enabled hardware error correction.</p>
+            <div class="hero-meta">
+              <span class="hero-badge">Invention 05 · NS³ Shield Apex (Non-Confidential Scope)</span>
+              <span class="mono-meta">Owner-Review Commercial Drafts · 17 December 2026 · No Production Claim</span>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">Evaluation Readiness &amp; Control Matrix</span>
+              <div class="seg-group" role="group" aria-label="Group Apex readiness matrix">
+                <button type="button" class="seg-btn" data-matrix-mode="all" aria-pressed="false">All</button>
+                <button type="button" class="seg-btn" data-matrix-mode="status" aria-pressed="true">Gate Status</button>
+                <button type="button" class="seg-btn" data-matrix-mode="layer" aria-pressed="false">Control Layer</button>
+              </div>
+            </div>
+            <div id="apxMatrix"></div>
+            <div id="cap01"></div>
+          </div>
+
+          <div class="page-full">
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-num num">Eval</span>
+                <span class="kpi-label">Evaluation candidate status — no license or production certification implied</span>
+                <span class="kpi-meta">Non-Confidential Overview</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">CPU + GPU</span>
+                <span class="kpi-label">Owner-recorded checks on standalone CPU image &amp; separate derived GPU run</span>
+                <span class="kpi-meta">Independent Repro Open</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">Open</span>
+                <span class="kpi-label">Exact-image Docker GPU qualification, load tests &amp; production acceptance</span>
+                <span class="kpi-meta">Customer Pilot Gates</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">4 PDFs</span>
+                <span class="kpi-label">SHA-256 verified non-confidential drafts available for technical scoping</span>
+                <span class="kpi-meta">Detailed Evidence Under NDA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: OPERATING QUESTION & 4-PERSONA DECISION MATRIX -->
+    <section class="spread spread--spined" id="s02" aria-labelledby="h02" data-sec-index="1" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 02 · Operating Question</span>
+            <h2 class="sec-head" id="h02" tabindex="-1">Start with one workload, one control, and a clear rejection rule.</h2>
+            <p class="body-copy">A clean model load is only the starting point. An operator needs evidence that the service can distinguish a usable model from one requiring intervention — both during a live request and after a refused response. Shield Apex is designed to run <strong>alongside existing hardware ECC</strong>, never as a replacement.</p>
+            <div id="apxStack" style="margin-top:var(--s-4);"></div>
+            <div id="cap02"></div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">Customer Team Evaluation Decisions (Executive Overview)</span>
+              <span class="mono-meta">Click headers to sort</span>
+            </div>
+            <div id="apxPersonas"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: 4-STAGE CONTROLLED EVALUATION PROTOCOL -->
+    <section class="spread spread--spined" id="s03" aria-labelledby="h03" data-sec-index="2" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 03 · Measurement Protocol</span>
+            <h2 class="sec-head" id="h03" tabindex="-1">Use matched requests and identical accounting across arms.</h2>
+            <p class="body-copy">From the <em>Apex Evaluation Whitepaper</em>: run evaluations in a non-production environment with synthetic inputs, alternate arms with identical faults, and <strong>retain failed attempts alongside successful cases</strong>. Proceed only if measured overhead and residual risk fit the target service level.</p>
+            <div class="stage-cards" id="apxStageCards"></div>
+          </div>
+          <div class="page-right">
+            <div class="callout-box" id="apxStageDetail"></div>
+            <div class="callout-box" style="margin-top:var(--s-4);">
+              <span class="micro-upper">Mandatory Resource Accounting Checklist</span>
+              <div class="replay-box" style="margin-top:8px;">
+                <div class="replay-row"><span class="replay-lbl">Time Buckets</span><span>Separate enrollment, routine verification, in-place recovery, and full restart time.</span></div>
+                <div class="replay-row"><span class="replay-lbl">Memory &amp; Storage</span><span>Count model copies, recovery records, snapshots, peak host &amp; accelerator VRAM, temp buffers, logs, and transfer charges.</span></div>
+                <div class="replay-row"><span class="replay-lbl">Quality &amp; Safety</span><span>Track successful requests per spend, latency percentiles, false alarms, and any unverified output that escaped containment.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: HONEST EVIDENCE & BOUNDARY MATRIX -->
+    <section class="spread spread--spined" id="s04" aria-labelledby="h04" data-sec-index="3" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 04 · Transparency &amp; Boundaries</span>
+            <h2 class="sec-head" id="h04" tabindex="-1">What is recorded today vs. what remains open for pilot testing.</h2>
+            <p class="body-copy">We publish the exact boundary of Shield Apex's current evidence so infrastructure teams can scope realistic pilots without hype:</p>
+            <div class="callout-box" style="margin-top:var(--s-3);">
+              <span class="micro-upper">Recorded vs. Open Gates (17 Dec 2026)</span>
+              <div class="replay-box" style="margin-top:8px;">
+                <div class="replay-row"><span class="replay-lbl">Recorded</span><span>Standalone CPU image checks and a separate functional run on a derived GPU environment; 3 historical reviewer assessments retained under private archive.</span></div>
+                <div class="replay-row"><span class="replay-lbl">Open Gates</span><span>Exact-image Docker GPU qualification, application-specific load/tail-latency tests, independent reproduction, and production acceptance.</span></div>
+                <div class="replay-row"><span class="replay-lbl">Companion Layers</span><span>Hardware ECC stays enabled; inputs and transport require their own controls; live KV caches are addressed separately by <strong>NS³ Shield KV</strong> (Invention 03).</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="page-right">
+            <div id="apxHeatmap"></div>
+            <div id="cap04"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: ILLUSTRATIVE AVOIDED-INTERRUPTION ACCOUNTING WORKSHEET -->
+    <section class="spread spread--spined" id="s05" aria-labelledby="h05" data-sec-index="4" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 05 · Evaluation Planning Worksheet</span>
+            <h2 class="sec-head" id="h05" tabindex="-1">Model avoided interruption against measured operating cost.</h2>
+            <p class="body-copy">Directly implementing the accounting framework from Page 3 of the <em>Apex Evaluation Whitepaper</em>: plug in your own fleet assumptions to see the break-even threshold that an actual pilot would need to beat. <strong>Illustrative planning worksheet only</strong> — no cost saving or availability commitment is assumed.</p>
+
+            <div class="roi-controls" style="margin-top:var(--s-4);">
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="apxInc">Eligible Weight Incidents / Year</label><span class="num" id="apxIncVal">24 / yr</span></div>
+                <input type="range" id="apxInc" min="2" max="120" step="2" value="24">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="apxShare">Share Recovered In-Place (%)</label><span class="num" id="apxShareVal">70%</span></div>
+                <input type="range" id="apxShare" min="10" max="100" step="5" value="70">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="apxMin">Minutes Saved per Successful Recovery</label><span class="num" id="apxMinVal">18 min</span></div>
+                <input type="range" id="apxMin" min="2" max="60" step="2" value="18">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="apxVal">Value per Interrupted Minute (USD)</label><span class="num" id="apxValVal">$120 / min</span></div>
+                <input type="range" id="apxVal" min="10" max="500" step="10" value="120">
+              </div>
+            </div>
+          </div>
+          <div class="page-right">
+            <div class="scrolly-sticky">
+              <div class="kpi-strip" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--s-4);">
+                <div class="kpi-cell"><span class="kpi-num num" id="apxOutRec" style="font-size:clamp(22px,2.4vw,34px);">16.8</span><span class="kpi-label">Recovered / yr</span></div>
+                <div class="kpi-cell"><span class="kpi-num num" id="apxOutMins" style="font-size:clamp(22px,2.4vw,34px);">302 min</span><span class="kpi-label">Downtime Avoided</span></div>
+                <div class="kpi-cell"><span class="kpi-num num" id="apxOutUsd" style="font-size:clamp(22px,2.4vw,34px);">$36.3K</span><span class="kpi-label">Illustrative Value / yr</span></div>
+              </div>
+              <div id="apxGrouped"></div>
+              <div id="cap05"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: BUYER FAQ -->
+    <section class="spread spread--spined" id="s06" aria-labelledby="h06" data-sec-index="5" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 06 · Buyer Questions</span>
+            <h2 class="sec-head" id="h06" tabindex="-1">Straight answers from the non-confidential Buyer FAQ.</h2>
+            <p class="body-copy">Every answer below matches the owner-review <code>Buyer_FAQ.pdf</code> scope. Detailed implementation, pricing, and private technical reports remain subject to an approved mutual NDA evaluation process.</p>
+          </div>
+          <div class="page-right" id="apxFaqHost"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 07: NON-CONFIDENTIAL MANIFEST & SHA-256 VERIFICATION -->
+    <section class="spread" id="s07" aria-labelledby="h07" data-sec-index="6" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 07 · Non-Confidential Package Manifest</span>
+            <h2 class="sec-head" id="h07" tabindex="-1">Verified SHA-256 digests and mutual NDA scoping pathway.</h2>
+            <p class="body-copy">To begin an evaluation: nominate an engineering lead, a non-production workload, and an approved comparison method. Agree on access, confidentiality, fault contract, cost boundary, and acceptance thresholds before transferring private artifacts.</p>
+          </div>
+          <div class="page-right">
+            <div class="callout-box">
+              <span class="micro-upper">Disclosure Boundary</span>
+              <p style="margin:6px 0 0;font-size:13.5px;">This public dossier publishes <strong>only</strong> non-confidential evaluation planning material and SHA-256 document digests. Private due-diligence, engineering handover, and master archives remain strictly restricted and require owner approval under mutual NDA.</p>
+            </div>
+          </div>
+          <div class="page-full" style="margin-top:var(--s-4);">
+            <span class="micro-upper">Non-Confidential Evaluation Drafts (17 December 2026 · Click SHA-256 to Copy)</span>
+            <div id="apxReceipts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon" role="contentinfo">
+    <div class="spread-container">
+      <div class="colophon-grid">
+        <div class="colophon-col">
+          <span class="logotype logotype--footer"><span class="logotype-brand">NS³ Shield Apex</span><span class="logotype-rule"></span><span class="logotype-title">Evaluation Dossier</span></span>
+          <span class="micro-upper" style="margin-top:var(--s-2);">Non-Confidential Draft · Invention 05 of 05</span>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">About NS³ Shield Apex</span>
+          <p>Software-defined model weight integrity evaluation candidate operating alongside hardware ECC to verify weights, attempt bounded recovery, or withhold unverified responses safely.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Evidence Transparency</span>
+          <p>Standalone CPU image checks and separate derived GPU functional run recorded. Exact-image GPU qualification, load tests, and production acceptance remain open customer evaluation gates.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Proprietary Notice &amp; NDA</span>
+          <p>Pre-patent-filing proprietary IP owned by Harmain Mughal / NS³ Research. This overview carries no license, certification, or authorization to deploy. Technical scoping under mutual NDA.</p>
+        </div>
+      </div>
+      <div class="colophon-bottom">
+        <a href="#s01" class="back-top">Back to top ↑</a>
+        <span class="mono-meta">Switch inventions in top bar · J / K step spreads · 1–7 jump · G 12-col grid</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="themePanel" class="theme-panel" aria-labelledby="themePanelTitle">
+    <div class="theme-panel-inner" id="themePanelInner">
+      <div class="theme-panel-band">
+        <div class="theme-panel-band-left"><span class="band-folio num">CP</span><h2 id="themePanelTitle">Control panel</h2></div>
+        <button type="button" class="band-btn" id="themePanelClose"><span>Close</span><span class="band-close-x" aria-hidden="true"></span></button>
+      </div>
+      <div class="theme-panel-body">
+        <p class="mono-meta">Colour theme</p>
+        <p class="theme-panel-lede">Recolours every spread, SVG chart and control across 7 WCAG 2.2 AA palettes across all 5 NS³ inventions.</p>
+        <fieldset class="theme-list" id="themeList"><legend class="sr-only">Colour theme</legend></fieldset>
+        <div class="theme-panel-tools">
+          <button type="button" class="seg-btn" id="gridToggleBtn" aria-pressed="false">12-Col Grid Overlay (G)</button>
+          <button type="button" class="seg-btn" id="printReportBtn">Print / Export PDF</button>
+        </div>
+      </div>
+      <div class="theme-panel-footer">
+        <button type="button" class="seg-btn" id="themeReset">Reset to default</button>
+        <span class="mono-meta" id="themeStorageNote">Saved on this device</span>
+      </div>
+      <p id="themeStatus" role="status" aria-live="polite" class="sr-only"></p>
+    </div>
+  </dialog>
+
+  <div role="tooltip" id="tt" hidden><div class="tt-cat" id="ttCat"></div><div class="tt-val" id="ttVal"></div><div class="tt-sub" id="ttSub"></div></div>
+  <div id="toast" class="toast-folio" role="status"></div>
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+
+  <script src="./folio-core.js"></script>
+  <script src="./folio-charts.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const { bootChrome, renderFigureCaption, initReveal, initScrollLoop, el } = window.NS3Folio;
+    const C = window.NS3Charts;
+
+    const SECTIONS = [
+      { id: 's01', num: '01', short: 'Overview', folioL: '002', folioR: '003' },
+      { id: 's02', num: '02', short: 'Operating Question', folioL: '010', folioR: '011' },
+      { id: 's03', num: '03', short: 'Eval Protocol', folioL: '018', folioR: '019' },
+      { id: 's04', num: '04', short: 'Scope & Gates', folioL: '026', folioR: '027' },
+      { id: 's05', num: '05', short: 'Accounting Worksheet', folioL: '034', folioR: '035' },
+      { id: 's06', num: '06', short: 'Buyer FAQ', folioL: '042', folioR: '043' },
+      { id: 's07', num: '07', short: 'Manifest & NDA', folioL: '050', folioR: '051' }
+    ];
+
+    bootChrome('shield-apex', SECTIONS);
+
+    // §01 Evaluation Readiness Matrix
+    const matrixItems = [
+      { label: 'Standalone CPU Image Checks', group: 'Recorded (Owner)', groupKey: 'Recorded (Owner)', layer: 'Weight Integrity', value: 'Recorded', sub: 'Owner-recorded evaluation exercise' },
+      { label: 'Derived GPU Functional Run', group: 'Recorded (Owner)', groupKey: 'Recorded (Owner)', layer: 'Weight Integrity', value: 'Recorded', sub: 'Separate derived GPU environment' },
+      { label: '3 Historical Reviewer Dossiers', group: 'Recorded (Owner)', groupKey: 'Recorded (Owner)', layer: 'Audit & Custody', value: 'Retained (Private)', sub: 'Earlier benchmarks reviewed under private archive' },
+      { label: '4 Non-Confidential Eval Drafts', group: 'Recorded (Owner)', groupKey: 'Recorded (Owner)', layer: 'Audit & Custody', value: 'SHA-256 Verified', sub: 'Executive Overview, Brochure, Whitepaper, FAQ' },
+      { label: 'Exact-Image Docker GPU Test', group: 'Open Pilot Gate', groupKey: 'Open Pilot Gate', layer: 'Weight Integrity', value: 'Open Gate', sub: 'Target customer evaluation milestone' },
+      { label: 'Application-Specific Load Test', group: 'Open Pilot Gate', groupKey: 'Open Pilot Gate', layer: 'Serving & Latency', value: 'Open Gate', sub: 'TTFT, tail latency & sustained RPS' },
+      { label: 'Independent Reproduction Run', group: 'Open Pilot Gate', groupKey: 'Open Pilot Gate', layer: 'Audit & Custody', value: 'Open Gate', sub: 'Signed record supports integrity; repro requires separate run' },
+      { label: 'Production Acceptance Sign-Off', group: 'Open Pilot Gate', groupKey: 'Open Pilot Gate', layer: 'Serving & Latency', value: 'Open Gate', sub: 'Depends on measured overhead & residual risk' },
+      { label: 'Hardware ECC Protection', group: 'Companion Control', groupKey: 'Companion Control', layer: 'External Control', value: 'Keep Enabled', sub: 'Shield Apex runs alongside hardware ECC' },
+      { label: 'Live KV-Cache Protection', group: 'Companion Control', groupKey: 'Companion Control', layer: 'External Control', value: 'NS³ Shield KV', sub: 'Covered by Invention 03 (NS³ Shield KV)' },
+      { label: 'Input & Transport Security', group: 'Companion Control', groupKey: 'Companion Control', layer: 'External Control', value: 'Separate Control', sub: 'Inputs, caches & transport require own controls' },
+      { label: 'Out-of-Bound Containment Rule', group: 'Recorded (Owner)', groupKey: 'Recorded (Owner)', layer: 'Weight Integrity', value: 'Required Gate', sub: 'Unsupported changes must trigger safe refusal' }
+    ];
+    const matApi = C.renderUnitMatrix('apxMatrix', matrixItems, {
+      defaultMode: 'status', btnSelector: '[data-matrix-mode]',
+      modes: [
+        { id: 'all', label: 'All' },
+        { id: 'status', label: 'Gate Status', groupBy: x => x.group },
+        { id: 'layer', label: 'Control Layer', groupBy: x => x.layer }
+      ],
+      capId: 'cap01', fig: 'FIG. 01',
+      caption: 'Transparent readiness map distinguishing owner-recorded evidence, open customer pilot gates, and companion controls.'
+    });
+
+    // §02 Stack + 4-Persona Table
+    const stackApi = C.renderStackBar('apxStack', [
+      { label: 'Recorded (Owner)', short: 'Recorded', count: 5, sub: 'CPU image, derived GPU run, non-confidential drafts & containment spec' },
+      { label: 'Open Pilot Gate', short: 'Open Pilot Gates', count: 4, sub: 'Exact-image GPU, load tests, independent repro & production sign-off' },
+      { label: 'Companion Control', short: 'Companion Layers', count: 3, sub: 'Hardware ECC, NS³ Shield KV, input/transport controls' }
+    ], { capId: 'cap02', fig: 'FIG. 02', caption: 'Scope split across recorded artifacts, open evaluation gates, and companion controls.', onHover: k => matApi.highlightGroup(k) });
+
+    C.renderDirectoryTable('apxPersonas', [
+      { team: 'GPU Cloud / Infrastructure', decision: 'Can one affected replica be isolated without compromising a service-level target?', focus: 'Replica Isolation & SLA' },
+      { team: 'AI Inference Provider', decision: 'How do buffered outputs and integrity checks affect first-token time and completed requests?', focus: 'TTFT & Throughput' },
+      { team: 'Semiconductor Partner', decision: 'What additional software coverage is useful above the enabled hardware controls?', focus: 'Above-ECC Coverage' },
+      { team: 'Enterprise AI Platform', decision: 'Can operators reconcile every quarantine with a model version and an approved recovery action?', focus: 'Audit & Quarantine' }
+    ], [
+      { key: 'team', label: 'Team', num: false },
+      { key: 'decision', label: 'Decision to Support (Executive Overview)', num: false },
+      { key: 'focus', label: 'Primary Metric', num: false }
+    ]);
+
+    // §03 Interactive 4-Stage Evaluation Protocol
+    const STAGES = [
+      { num: 'STAGE 01', title: 'Pinned Reference & Clean Baseline', short: 'Select a pinned model, hardware settings, and reproducible clean output.', detail: 'Use a non-production environment and synthetic inputs. Agree on the exact model version, comparator, hardware ECC settings, fault contract, cost boundary, and acceptance thresholds before starting any test run.' },
+      { num: 'STAGE 02', title: 'Matched Arms & Fault Contract', short: 'Alternate arms using identical changes and preserve every attempt.', detail: 'Include clean requests, recoverable in-bound weight changes, and out-of-bound fault patterns that should trigger refusal/containment. Retain failed attempts alongside successful cases for unbiased closeout.' },
+      { num: 'STAGE 03', title: 'Bounded Repair vs. Safe Refusal', short: 'Observe in-place recovery latency and verify zero escaped unverified output.', detail: 'Verify that recoverable faults restore cleanly to reference outputs within target time, and that unsupported or out-of-bound changes are safely contained and withheld rather than released silently.' },
+      { num: 'STAGE 04', title: 'Equal-Quality Cost Closeout', short: 'Compare total billed spend, throughput, and unresolved risk.', detail: 'Count model copies, recovery records, snapshots, peak host and accelerator VRAM, loading/recovery times, and staffing effort at equal service quality. Proceed only if measured benefit outweighs added cost and residual risk.' }
+    ];
+    const stageHost = document.getElementById('apxStageCards');
+    const stageBox = document.getElementById('apxStageDetail');
+    function pickStage(s) {
+      stageHost.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.num === s.num)));
+      stageBox.innerHTML = `
+        <span class="mono-meta" style="color:var(--violet-ink);">${s.num} · CONTROLLED EVALUATION PROTOCOL</span>
+        <h3 style="margin:6px 0 8px;font-size:18px;">${s.title}</h3>
+        <p style="margin:0;font-size:14px;line-height:1.55;color:var(--ink-2);">${s.detail}</p>
+      `;
+    }
+    STAGES.forEach((s, i) => {
+      const b = el('button', { type: 'button', class: 'stage-card', 'data-num': s.num, 'aria-pressed': String(i === 0) }, [
+        el('span', { class: 'stage-card-num', text: s.num }),
+        el('span', { class: 'stage-card-title', text: s.title }),
+        el('span', { class: 'stage-card-desc', text: s.short })
+      ]);
+      b.addEventListener('click', () => pickStage(s));
+      stageHost.appendChild(b);
+    });
+    pickStage(STAGES[0]);
+
+    // §04 Honest Scope Table (via heatmap primitive styled cleanly)
+    C.renderSortableHeatmap('apxHeatmap', {
+      scope: {
+        title: 'NS³ Shield Apex — Evaluation Gate & Control Coverage Status',
+        rowHeader: 'Evaluation Area',
+        cols: [
+          { label: 'Recorded', fmt: v => v >= 90 ? 'YES' : v >= 40 ? 'PARTIAL' : 'OPEN' },
+          { label: 'Pilot Scope', fmt: v => v >= 90 ? 'IN SCOPE' : 'EXTERNAL' }
+        ],
+        rows: [
+          { label: 'Standalone CPU Image Checks', vals: [100, 100], sub: 'Owner-recorded check completed' },
+          { label: 'Derived GPU Functional Exercise', vals: [100, 100], sub: 'Separate derived GPU environment' },
+          { label: 'Exact-Image Docker GPU Qualification', vals: [10, 100], sub: 'Open customer evaluation gate' },
+          { label: 'Workload-Specific Load & Tail Latency', vals: [10, 100], sub: 'Open customer evaluation gate' },
+          { label: 'Independent Reproduction & Prod Sign-Off', vals: [10, 100], sub: 'Open customer evaluation gate' },
+          { label: 'Hardware ECC / Inputs / Transport', vals: [50, 20], sub: 'Keep enabled — separate companion controls' },
+          { label: 'Live KV-Cache Protection', vals: [100, 20], sub: 'Addressed separately by NS³ Shield KV (Inv. 03)' }
+        ]
+      }
+    }, { defaultSuite: 'scope', capId: 'cap04', fig: 'FIG. 04', caption: 'Explicit separation of recorded exercises, open pilot gates, and companion infrastructure controls.' });
+
+    // §05 Avoided Interruption Illustrative Worksheet
+    const apxGrp = C.renderGroupedColumns('apxGrouped', {
+      title: 'Illustrative Annual Avoided Downtime Value by Recovery Share',
+      yMax: 60, fmtY: v => `$${Math.round(v)}K`, fmtVal: v => `$${v.toFixed(1)}K`,
+      series: [{ key: 'val', label: 'Illustrative Avoided Cost ($K/yr)', color: 'var(--violet)' }],
+      items: []
+    });
+    const elInc = document.getElementById('apxInc'), elSh = document.getElementById('apxShare'), elMin = document.getElementById('apxMin'), elVal = document.getElementById('apxVal');
+    function updateApxCalc() {
+      const inc = parseInt(elInc.value, 10), sh = parseInt(elSh.value, 10), mins = parseInt(elMin.value, 10), usd = parseInt(elVal.value, 10);
+      document.getElementById('apxIncVal').textContent = `${inc} / yr`;
+      document.getElementById('apxShareVal').textContent = `${sh}%`;
+      document.getElementById('apxMinVal').textContent = `${mins} min`;
+      document.getElementById('apxValVal').textContent = `$${usd} / min`;
+      const rec = inc * (sh / 100);
+      const savedMin = rec * mins;
+      const savedUsd = savedMin * usd;
+      document.getElementById('apxOutRec').textContent = rec.toFixed(1);
+      document.getElementById('apxOutMins').textContent = `${Math.round(savedMin)} min`;
+      document.getElementById('apxOutUsd').textContent = savedUsd >= 1000 ? `$${(savedUsd / 1000).toFixed(1)}K` : `$${Math.round(savedUsd)}`;
+
+      const scenarios = [25, 50, sh, 100].map((p, idx) => ({
+        label: idx === 2 ? `Selected (${p}%)` : `${p}% Share`,
+        xLines: idx === 2 ? ['Selected', `(${p}%)`] : [`${p}%`, 'Recovered'],
+        val: (inc * (p / 100) * mins * usd) / 1000,
+        highlight: idx === 2,
+        sub: 'Illustrative only — compare against measured pilot compute & integration cost'
+      }));
+      const maxV = Math.max(10, ...scenarios.map(s => s.val));
+      apxGrp.redraw({
+        title: 'Illustrative Annual Avoided Interruption Value ($K/yr · No Guarantee)',
+        yMax: Math.ceil(maxV / 10) * 10, fmtY: v => `$${Math.round(v)}K`, fmtVal: v => `$${v.toFixed(1)}K`,
+        series: [{ key: 'val', label: 'Illustrative Avoided Value ($K/yr)', color: 'var(--violet)' }],
+        items: scenarios
+      });
+    }
+    [elInc, elSh, elMin, elVal].forEach(i => i.addEventListener('input', updateApxCalc));
+    updateApxCalc();
+    renderFigureCaption('cap05', { fig: 'FIG. 05', caption: 'Illustrative avoided-interruption worksheet following Apex Evaluation Whitepaper p. 3. No cost saving is assumed prior to a measured customer pilot.', cols: [{ label: 'Input', num: false }, { label: 'Purpose', num: false }], getRows: () => [['Eligible Incidents/yr', 'Workload-specific fault exposure'], ['In-Place Recovery Share', 'Measured during controlled pilot'], ['Minutes Saved', 'In-place repair vs isolate-and-reload'], ['Value / Minute', 'Operator SLA & GPU downtime cost']] });
+
+    // §06 Buyer FAQ Accordion (verbatim grounded in Buyer_FAQ.pdf)
+    const FAQS = [
+      { q: 'Does Shield Apex replace hardware ECC?', a: 'No. Keep hardware protection enabled. The proposed software layer addresses model integrity and the release of checked responses alongside hardware ECC.' },
+      { q: 'Can it recover every weight change?', a: 'No. Recovery depends on the supported model region and the fault pattern. A controlled evaluation should demonstrate that unsupported or out-of-bound changes are safely contained and withheld.' },
+      { q: 'Does a small recovery record reduce GPU requirements?', a: 'The external recovery record is only one resource. Capacity planning requires measuring device and host memory peaks, temporary buffers, and serving traffic demand under equal service quality.' },
+      { q: 'What evidence is currently available for evaluation?', a: 'The evaluation archive retains owner-run CPU and derived GPU records plus checksums, and three reviewers assessed earlier benchmarks. Exact-image Docker GPU qualification and independent reproduction remain open.' },
+      { q: 'Where might Shield Apex reduce operating costs?', a: 'A smaller recovery record can reduce recovery metadata stored, and faster in-place repair may reduce interruption — but total storage, loading, serving, and recovery must be measured under identical service targets.' },
+      { q: 'What is needed to begin an evaluation?', a: 'Nominate an engineering lead, a non-production workload, and an approved comparison method. Agree on access, confidentiality, and success criteria before transferring private artifacts.' }
+    ];
+    const faqHost = document.getElementById('apxFaqHost');
+    FAQS.forEach((f, i) => {
+      const det = el('details', { style: 'margin-bottom:var(--s-2);' }, [
+        el('summary', { class: 'accordion-sum', text: f.q }),
+        el('div', { style: 'padding:10px 14px;font-size:13.5px;line-height:1.55;color:var(--ink-2);border:1px solid var(--rule);border-top:none;border-radius:0 0 4px 4px;background:var(--paper-2);', text: f.a })
+      ]);
+      if (i === 0) det.open = true;
+      faqHost.appendChild(det);
+    });
+
+    // §07 Non-Confidential Document Digests (exact SHA-256 from 15_MANIFEST_AND_VERIFICATION/SHA256SUMS.txt + outer non-conf ZIP)
+    C.renderReceiptsTable('apxReceipts', [
+      { id: 'Executive_Overview.pdf', hw: '2 pages · Non-Confidential Draft (17 Dec 2026)', summary: 'Operating question, 4 customer team decisions & evaluation closeout criteria', sha256: 'f504e7bb15f99b7313d73cec4b4648fb48ea407502817cc6e0c8d677915762be', scheme: 'SHA-256' },
+      { id: 'Apex_Evaluation_Whitepaper.pdf', hw: '3 pages · Non-Confidential Draft (17 Dec 2026)', summary: 'Evaluation boundary, matched-arm measurement protocol & operating value accounting', sha256: '81532053faf327b0cc628d261063cee1c8c3e0fae492febb916df3b4a9d91d4e', scheme: 'SHA-256' },
+      { id: 'Enterprise_Brochure.pdf', hw: '1 page · Non-Confidential Draft (17 Dec 2026)', summary: 'Platform team & infrastructure partner pilot scoping summary', sha256: 'fb0ddc4fccc61b21aa41b9cf12d0f35f8ff7eace6437761a176f20e3bb6fe33b', scheme: 'SHA-256' },
+      { id: 'Buyer_FAQ.pdf', hw: '1 page · Non-Confidential Draft (17 Dec 2026)', summary: '6 direct buyer answers covering ECC, recovery limits, GPU peaks & pilot start', sha256: '208b179596df8ec3b5981399930e5955acfdc2b077f324a1731304d210772878', scheme: 'SHA-256' },
+      { id: 'NS3_Shield_Apex_COMMERCIAL_NONCONFIDENTIAL.zip', hw: '5 files (0.25 MB) · Outer Package Digest', summary: 'Complete non-confidential evaluation draft bundle', sha256: 'a932f47265d9372de6eb076a77438bdc654b9788ec8f44b76f9fffcc9d2292b8', scheme: 'SHA-256' }
+    ]);
+
+    initReveal({ s01: () => matApi.reveal(), s02: () => stackApi.reveal() });
+    initScrollLoop();
+  })();
+  </script>
+</body>
+</html>

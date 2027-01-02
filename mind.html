@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<!--
+  NS³ Inventions · NS³ Mind (1.2.0 / 1.3.0) — Long-Context State-Space & World Models
+  Editorial Data Visualization & Interactive Technical Dossier (Folio Layout System)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6C50F6">
+  <script>
+    (function () {
+      var ids = ['lavender-press','newsprint','night-edition','gazette-mono','swiss-poster','forest-ochre','riso-pastel'];
+      var t = 'lavender-press';
+      try {
+        var s = localStorage.getItem('ns3.inventions.theme.v1') || localStorage.getItem('ns3.canon.theme.v1') || localStorage.getItem('folio.theme.v1');
+        if (ids.indexOf(s) > -1) t = s;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <title>NS³ Inventions · NS³ Mind (1.2 / 1.3) — Sequence Architecture &amp; World Models Dossier</title>
+  <meta name="description" content="Dedicated technical dossier for NS³ Mind 1.2 & 1.3: 97.9% zero-shot S5 T128 OOD state tracking, 131M equal-compute LM beating GPT with 16.7% KV, 10.33 GB 16K B=32 serving, and 0.9965 Push-T wrong-action world-model verifier across 16 Ed25519 receipts.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236C50F6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='600' font-size='13' fill='%23FFFFFF'%3ENS%C2%B3%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./folio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="band" role="banner">
+    <div class="band-inner">
+      <div class="band-left">
+        <span class="band-folio num" id="bandFolioLeft">002</span>
+        <span class="band-running" id="bandTitle">Overview</span>
+      </div>
+      <div class="band-logo-wrap" aria-hidden="true">
+        <span class="logotype logotype--band">
+          <span class="logotype-brand">NS³ Mind</span><span class="logotype-rule"></span><span class="logotype-title">Architecture Dossier</span><span class="logotype-year">1.2 / 1.3</span>
+        </span>
+      </div>
+      <div class="band-right">
+        <nav class="pager-nav" aria-label="Sections" aria-keyshortcuts="j k 1 2 3 4 5 6 7 8 9 0 g Escape">
+          <span class="pager-label">Section</span>
+          <ol class="pager-list pager-desktop" id="pagerList">
+            <span class="pager-circle" id="pagerCircle" aria-hidden="true"></span>
+            <li><a class="pager-link" href="#s01" data-sec="0" aria-label="Section 1: Overview" aria-current="true">01</a></li>
+            <li><a class="pager-link" href="#s02" data-sec="1" aria-label="Section 2: Evolution">02</a></li>
+            <li><a class="pager-link" href="#s03" data-sec="2" aria-label="Section 3: 131M LM &amp; WM">03</a></li>
+            <li><a class="pager-link" href="#s04" data-sec="3" aria-label="Section 4: Highlights">04</a></li>
+            <li><a class="pager-link" href="#s05" data-sec="4" aria-label="Section 5: OOD &amp; VRAM">05</a></li>
+            <li><a class="pager-link" href="#s06" data-sec="5" aria-label="Section 6: World Models">06</a></li>
+            <li><a class="pager-link" href="#s07" data-sec="6" aria-label="Section 7: Benchmark Matrix">07</a></li>
+            <li><a class="pager-link" href="#s08" data-sec="7" aria-label="Section 8: Inspector">08</a></li>
+            <li><a class="pager-link" href="#s09" data-sec="8" aria-label="Section 9: Serving Pareto">09</a></li>
+            <li><a class="pager-link" href="#s10" data-sec="9" aria-label="Section 10: 16 Receipts">10</a></li>
+          </ol>
+          <div class="pager-mobile">
+            <button type="button" class="pager-step" id="pagerPrev" aria-label="Previous section">←</button>
+            <button type="button" class="pager-toggle" id="pagerToggle" aria-expanded="false" aria-controls="pagerMenu">
+              Section <span class="num" id="pagerMobileNum">01</span> / 10
+            </button>
+            <button type="button" class="pager-step" id="pagerNext" aria-label="Next section">→</button>
+          </div>
+        </nav>
+        <span class="band-folio num" id="bandFolioRight">003</span>
+        <span class="band-sep" aria-hidden="true"></span>
+        <button type="button" class="band-btn" id="themePanelBtn" aria-expanded="false" aria-controls="themePanel" aria-haspopup="dialog">
+          <span class="band-btn-glyph" aria-hidden="true"></span>
+          <span class="band-btn-label">Control panel</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <div class="pager-dropdown" id="pagerMenu" hidden><ol id="pagerDropdownList"></ol></div>
+  <div class="grid-overlay" id="gridOverlay" aria-hidden="true"><div class="grid-overlay-inner"><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div></div></div>
+
+  <main id="main">
+    <!-- SECTION 01: OVERVIEW -->
+    <section class="spread" id="s01" aria-labelledby="h01" data-sec-index="0" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <div class="hero-kicker">
+              <span class="logotype logotype--hero">
+                <span class="logotype-brand">NS³ Mind</span><span class="logotype-rule"></span><span class="logotype-title">Sequence &amp; World Models</span><span class="logotype-year">1.2 / 1.3</span>
+              </span>
+            </div>
+            <h1 class="display" id="h01" tabindex="-1">Constant-state non-Abelian tracking, 16.7% KV language models, and action-faithful verifiers.</h1>
+            <p class="lede">Qualified across <strong>16 detached Ed25519 hardware receipts</strong> (<code>M01</code>–<code>M30</code>) on NVIDIA A100-80GB and L4 GPUs: <strong>97.9%</strong> zero-shot S₅ extrapolation at 16× training length, <strong>51.76 PPL</strong> beating full-KV GPT at 131M equal compute, <strong>10.33 GB</strong> 16K B=32 serving, and <strong>0.9965</strong> Push-T wrong-action AUROC.</p>
+            <div class="hero-meta">
+              <span class="hero-badge">Invention 04 · NS³ Mind 1.2 / 1.3</span>
+              <span class="mono-meta">NVIDIA A100-SXM4-80GB · Preregistered Protocol M29 &amp; M30</span>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">16 Signed Hardware Experiments (M01 – M30)</span>
+              <div class="seg-group" role="group" aria-label="Group Mind experiments">
+                <button type="button" class="seg-btn" data-matrix-mode="all" aria-pressed="false">All</button>
+                <button type="button" class="seg-btn" data-matrix-mode="pillar" aria-pressed="true">Pillar</button>
+                <button type="button" class="seg-btn" data-matrix-mode="hw" aria-pressed="false">Hardware</button>
+                <button type="button" class="seg-btn" data-matrix-mode="release" aria-pressed="false">Release</button>
+              </div>
+            </div>
+            <div id="mndMatrix"></div>
+            <div id="cap01"></div>
+          </div>
+
+          <div class="page-full">
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-num num">97.9%</span>
+                <span class="kpi-label">Zero-shot S₅ tracking at T=128 (trained T=8 only; 92.6% at T=256)</span>
+                <span class="kpi-meta">vs. DeltaProduct 0.91% at T=128</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">51.76</span>
+                <span class="kpi-label">131M Hybrid WikiText PPL (#1 — beats 100%-KV GPT 52.49 PPL)</span>
+                <span class="kpi-meta">83.3% KV Cache Eliminated</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">10.3 GB</span>
+                <span class="kpi-label">16K B=32 peak serving VRAM (5,255 tok/s; 73.4 MB fixed state)</span>
+                <span class="kpi-meta">5.5× Less VRAM than GPT (56.7 GB)</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">0.9965</span>
+                <span class="kpi-label">Push-T H4 wrong-action AUROC (Pendulum 0.991 · Reacher 0.974)</span>
+                <span class="kpi-meta">vs. 0.495–0.516 All 5 Rivals</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: 16-EXPERIMENT EVOLUTION -->
+    <section class="spread spread--spined" id="s02" aria-labelledby="h02" data-sec-index="1" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 02 · Experimental Program</span>
+            <h2 class="sec-head" id="h02" tabindex="-1">Sixteen signed milestones from collapse audits to Mind 1.3.</h2>
+            <p class="body-copy">NS³ Mind progressed through four preregistered stages: representational stability &amp; non-Abelian group tracking (<code>M01</code>–<code>M05</code>), LLM verifier &amp; Triton kernel acceleration (<code>M06</code>–<code>M16</code>), Mind 1.2 equal-compute &amp; visual control (<code>M19</code>–<code>M26R</code>), and Mind 1.3 unified sequence + action-faithful world-model verification (<code>M29</code> &amp; <code>M30</code>).</p>
+            <div id="mndStack" style="margin-top:var(--s-4);"></div>
+            <div id="cap02"></div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">Core Mind 1.3 &amp; 1.2 Milestone Suites</span>
+              <span class="mono-meta">Click headers to sort</span>
+            </div>
+            <div id="mndSuites"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: HEAD-TO-HEAD 131M LM & WORLD MODEL DUMBBELL -->
+    <section class="spread spread--spined" id="s03" aria-labelledby="h03" data-sec-index="2" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 03 · Equal-Compute &amp; Verifier Races</span>
+            <h2 class="sec-head" id="h03" tabindex="-1">Beating 100%-KV GPT with 16.7% KV — and 5 world-model baselines.</h2>
+            <p class="body-copy">In preregistered 131M equal-token training on A100-80GB (<code>M29D</code>), <strong>NS³ Mind 1.3 Hybrid (16.7% KV)</strong> outperforms full-KV GPT on WikiText NLL (<code>3.9466</code> vs <code>3.9607</code>), TinyStories NLL (<code>1.7651</code> vs <code>1.7856</code>), HellaSwag (<code>30.75%</code> vs <code>28.75%</code>), GSM8K (<code>29.0%</code> vs <code>28.5%</code>), and MBPP Code (<code>26.5%</code> vs <code>23.5%</code>). In <code>M30</code>, NS³ Mind Visual QF reaches <code>0.974–0.997</code> wrong-action AUROC where JEPA/ViT/Mamba baselines collapse near <code>0.50</code>.</p>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Mind head-to-head view">
+                <button type="button" class="seg-btn" data-bench-regime="lm131" aria-pressed="true">131M Hybrid vs GPT</button>
+                <button type="button" class="seg-btn" data-bench-regime="wm_pusht" aria-pressed="false">Push-T &amp; Reacher WM</button>
+                <button type="button" class="seg-btn" data-bench-regime="s5_race" aria-pressed="false">S₅ &amp; S₄ vs DeltaProduct</button>
+              </div>
+            </div>
+            <div id="mndDumbbell"></div>
+            <div id="cap03"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: SIGNATURE ROTATED BARS -->
+    <section class="spread spread--spined" id="s04" aria-labelledby="h04" data-sec-index="3" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 04 · Mind 1.3 Signatures</span>
+            <h2 class="sec-head" id="h04" tabindex="-1">Four quantitative breakthroughs under one architecture.</h2>
+            <div class="seg-group" role="group" aria-label="Mind signature pillar" style="margin-top:var(--s-3);flex-wrap:wrap;">
+              <button type="button" class="seg-btn" data-sig-key="s5" aria-pressed="true">S₅ Non-Abelian</button>
+              <button type="button" class="seg-btn" data-sig-key="wm" aria-pressed="false">World Models (M30)</button>
+              <button type="button" class="seg-btn" data-sig-key="serve" aria-pressed="false">16K Serving</button>
+              <button type="button" class="seg-btn" data-sig-key="lm" aria-pressed="false">131M Hybrid LM</button>
+            </div>
+            <div class="rot-lead" style="margin-top:var(--s-4);">
+              <span class="mono-meta" id="sigKicker">M29B · Strict Non-Abelian S₅ Extrapolation (Trained T=8 Only)</span>
+              <span class="rot-lead-num num" id="sigLead">97.9 %</span>
+              <p class="rot-lead-cap" id="sigCap">zero-shot 3-seed accuracy at T=128 (16× training length) and 92.58% at T=256 (32× OOD), while DeltaProduct collapses to 0.91%.</p>
+            </div>
+          </div>
+          <div class="page-right">
+            <div id="mndRotBars"></div>
+            <div id="cap04"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: OOD EXTRAPOLATION, 16K VRAM & MQAR BANK SCALING -->
+    <section class="spread spread--spined" id="s05" aria-labelledby="h05" data-sec-index="4" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 05 · Scaling Trajectories</span>
+            <h2 class="sec-head" id="h05" tabindex="-1">32× zero-shot OOD retention and constant-state memory scaling.</h2>
+            <p class="body-copy">Switch trajectories to inspect: (1) <strong>S₅ strict T=8 → T=512</strong> generalization, (2) <strong>unseen S₄</strong> zero-shot tracking, (3) <strong>16K serving VRAM</strong> across 512 → 16K B=32 (<code>10.33 GB</code> Pure vs <code>56.68 GB</code> GPT), and (4) <strong>MQAR bank scaling law</strong> (<code>1 → 16</code> banks lifting 256-KV OOD recall from <code>20.5%</code> to <code>79.0%</code>).</p>
+            <div id="mndMilestones" style="margin-top:var(--s-4);"></div>
+            <div class="callout-box" id="mndMilestoneDetail"></div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Mind scaling trajectory" style="flex-wrap:wrap;">
+                <button type="button" class="seg-btn" data-traj-mode="s5" aria-pressed="true">S₅ OOD (T8→512)</button>
+                <button type="button" class="seg-btn" data-traj-mode="s4" aria-pressed="false">S₄ Unseen</button>
+                <button type="button" class="seg-btn" data-traj-mode="vram" aria-pressed="false">16K VRAM (GB)</button>
+                <button type="button" class="seg-btn" data-traj-mode="mqar" aria-pressed="false">MQAR Bank Law</button>
+              </div>
+            </div>
+            <div id="mndTraj"></div>
+            <div id="cap05"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: WORLD-MODEL VERIFIER & 4-WAY ABLATION WORKBENCH -->
+    <section class="spread spread--spined" id="s06" aria-labelledby="h06" data-sec-index="5" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 06 · World-Model Verifier &amp; Ablation</span>
+            <h2 class="sec-head" id="h06" tabindex="-1">Detecting subtle action-corrupted futures where JEPA, ViT &amp; Mamba score 0.50.</h2>
+            <p class="body-copy">In <code>M30</code> (3-seed A100-80GB), standard pixel/latent world models (Official LeWorldModel, Matched ViT-WM, Video Transformer-WM, Mamba-WM) achieve <code>1.00</code> on trivial off-manifold noise yet drop to random chance (<code>0.495–0.516</code>) on real wrong-action flips (<code>H4_flip</code>) in Reacher and Push-T. <strong>NS³ Mind Visual QF v1.3</strong> hits <code>0.9907</code> (Pendulum), <code>0.9736</code> (Reacher), and <code>0.9965</code> (Push-T).</p>
+
+            <div class="roi-controls" style="margin-top:var(--s-4);">
+              <span class="micro-upper" style="display:block;margin-bottom:8px;">16K Long-Context Fleet VRAM Sizing Estimator (M29A Ratios)</span>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="mndBatch">Concurrent Streams per GPU (Batch)</label><span class="num" id="mndBatchVal">32</span></div>
+                <input type="range" id="mndBatch" min="8" max="128" step="8" value="32">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="mndCtx">Context Length (Tokens)</label><span class="num" id="mndCtxVal">16K</span></div>
+                <input type="range" id="mndCtx" min="4" max="32" step="4" value="16">
+              </div>
+            </div>
+            <div class="kpi-strip" style="margin-top:var(--s-3);grid-template-columns:repeat(3,minmax(0,1fr));">
+              <div class="kpi-cell"><span class="kpi-num num" id="mndOutGpt" style="font-size:clamp(20px,2.2vw,30px);">18.4 GB</span><span class="kpi-label">GPT KV State</span></div>
+              <div class="kpi-cell"><span class="kpi-num num" id="mndOutHyb" style="font-size:clamp(20px,2.2vw,30px);">3.1 GB</span><span class="kpi-label">Mind Hybrid</span></div>
+              <div class="kpi-cell"><span class="kpi-num num" id="mndOutPure" style="font-size:clamp(20px,2.2vw,30px);">73 MB</span><span class="kpi-label">Mind Pure State</span></div>
+            </div>
+          </div>
+          <div class="page-right">
+            <div class="scrolly-sticky">
+              <div class="chart-toolbar">
+                <span class="micro-upper" id="mndWbTitle">M30 Wrong-Action H4-Flip AUROC (3-Seed A100-80GB)</span>
+                <div class="seg-group" role="group" aria-label="Mind workbench chart">
+                  <button type="button" class="seg-btn" data-wb="wm" aria-pressed="true">M30 World Models</button>
+                  <button type="button" class="seg-btn" data-wb="ablation" aria-pressed="false">M29E 4-Way Ablation</button>
+                </div>
+              </div>
+              <div id="mndGrouped"></div>
+              <div id="cap06"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 07: CROSS-BENCHMARK HEATMAP -->
+    <section class="spread" id="s07" aria-labelledby="h07" data-sec-index="6" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-full">
+            <span class="sec-kicker">Section 07 · Cross-Model Matrix</span>
+            <h2 class="sec-head" id="h07" tabindex="-1">Every verified Mind 1.3 model compared across sequence and world-model suites.</h2>
+            <div class="chart-toolbar" style="margin-top:var(--s-3);flex-wrap:wrap;gap:var(--s-3);">
+              <div class="seg-group" role="group" aria-label="Heatmap suite">
+                <button type="button" class="seg-btn" data-hm-suite="m30" aria-pressed="true">M30 World Models (3 Envs)</button>
+                <button type="button" class="seg-btn" data-hm-suite="m29" aria-pressed="false">M29 131M LM &amp; 16K Serving</button>
+              </div>
+              <label class="range-control">
+                <span class="mono-meta">Highlight ≥</span>
+                <input type="range" id="mndHmThresh" min="0" max="95" step="5" value="0">
+                <span class="mono-meta num" id="mndHmThreshOut">0%</span>
+              </label>
+            </div>
+            <div id="mndHeatmap"></div>
+            <div id="cap07"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 08: INTERACTIVE EXPERIMENT & ABLATION INSPECTOR -->
+    <section class="spread spread--spined" id="s08" aria-labelledby="h08" data-sec-index="7" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 08 · Experiment Inspector</span>
+            <h2 class="sec-head" id="h08" tabindex="-1">Drill into Mind 1.3 signed receipts and kernel gates.</h2>
+            <p class="body-copy">Select any core Mind 1.3 preregistered protocol gate from <code>M29</code> or <code>M30</code> to inspect exact verified numbers, rival comparisons, and candid failure modes.</p>
+            <div class="preset-grid" id="mndScenarios" style="margin-top:var(--s-3);"></div>
+            <div class="replay-box" id="mndDetailBox" style="margin-top:var(--s-3);"></div>
+          </div>
+          <div class="page-right">
+            <div class="waffle-card">
+              <div class="waffle-head">
+                <div>
+                  <span class="micro-upper">Selected Milestone Attainment Lattice</span>
+                  <div class="mono-meta" id="mndWafSub" style="margin-top:4px;">98% · S₅ T128 Zero-Shot OOD</div>
+                </div>
+              </div>
+              <div class="waffle-body">
+                <svg id="mndWaffleSvg" style="width:240px;height:240px;flex-shrink:0;"></svg>
+                <div class="waffle-rot-frame" aria-hidden="true">
+                  <span class="rot-num-text is-active" id="mndWafNum">98</span>
+                </div>
+              </div>
+            </div>
+            <div class="callout-box" style="margin-top:var(--s-4);">
+              <span class="micro-upper">Gate0 Kernel Exactness (M29 · A100-80GB Triton)</span>
+              <div class="replay-box" style="margin-top:8px;">
+                <div class="replay-row"><span class="replay-lbl">CUDA-Graph Decode</span><span><code>err = 0.0</code> · Bit-identical eager vs CUDA-Graph capture</span></div>
+                <div class="replay-row"><span class="replay-lbl">Block16 Stress</span><span><code>err = 6.6e-6</code> · Quotient-only decode <code>1.3e-6</code></span></div>
+                <div class="replay-row"><span class="replay-lbl">Fused WY Fwd/Bwd</span><span><code>0.00738</code> / <code>0.01084</code> (BF16 Triton kernel · Gate0 PASS)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 09: 16K SERVING PARETO & 131M EFFICIENCY SCATTER -->
+    <section class="spread spread--spined" id="s09" aria-labelledby="h09" data-sec-index="8" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 09 · Efficiency Frontiers</span>
+            <h2 class="sec-head" id="h09" tabindex="-1">Lowest VRAM at 16K B=32 and lowest perplexity per KV byte.</h2>
+            <p class="body-copy">At <code>16K B=32</code> on A100-80GB, <strong>NS³ Mind 1.3 Pure</strong> achieves <code>5,254.8 tok/s</code> in just <strong>10.33 GB</strong> peak VRAM (<code>11.5×</code> faster and <code>5.5×</code> smaller than full-KV GPT at <code>455.9 tok/s</code> / <code>56.68 GB</code>). Mamba reaches higher raw throughput (<code>12,218 tok/s</code>) in <code>23.95 GB</code>, while NS³ uniquely supports non-Abelian state tracking and 16.7%-KV Hybrid LM wins.</p>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Mind scatter view">
+                <button type="button" class="seg-btn" data-scat-mode="serve16k" aria-pressed="true">16K B=32 Serving Pareto</button>
+                <button type="button" class="seg-btn" data-scat-mode="lm_kv" aria-pressed="false">131M PPL vs KV %</button>
+              </div>
+            </div>
+            <div id="mndScatter"></div>
+            <div id="cap09"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10: ALL 16 SIGNED RECEIPTS & HONEST BOUNDARIES -->
+    <section class="spread" id="s10" aria-labelledby="h10" data-sec-index="9" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 10 · 16 Signed Receipts &amp; Scope</span>
+            <h2 class="sec-head" id="h10" tabindex="-1">Full cryptographic provenance and candid engineering limits.</h2>
+            <div id="mndClosingBars" style="margin-top:var(--s-4);"></div>
+            <div id="cap10"></div>
+          </div>
+          <div class="page-right">
+            <div class="callout-box">
+              <span class="micro-upper">Candid Engineering Boundaries (M29 &amp; M30 Disclosed)</span>
+              <p style="margin:8px 0 6px;font-size:13.5px;"><strong>Training Throughput:</strong> Equal-compute 131M training runs at <code>16.6K–19.3K tok/s</code> (Pure/Hybrid) vs. FlashAttention GPT at <code>84.6K tok/s</code> and Mamba at <code>28.2K tok/s</code> — custom fused CUDA backward kernels are next.</p>
+              <p style="margin:0 0 6px;font-size:13.5px;"><strong>Closed-Loop Visual MPC &amp; Scale:</strong> NS³ Mind excels as an action-faithful verifier (<code>0.974–0.997</code> AUROC), while Reacher/Push-T closed-loop MPC success rates (<code>23.6%</code> / <code>1.4%</code>) remain an active research frontier; S₅ T=512 exhibits high seed variance (<code>64.1% ± 31.0%</code>); pretraining above <code>131M</code> (<code>1B+</code>) has not yet been run.</p>
+              <p style="margin:0;font-size:13.5px;"><strong>MQAR State-Matched Tradeoff:</strong> At equal 64 KiB dense state on MQAR, DeltaProduct leads (<code>84.8%</code> 128-KV tok), while NS³ scales cleanly via multi-bank expansion (<code>16 banks → 96.2%</code> at 128-KV and <code>79.0%</code> at 256-KV OOD).</p>
+            </div>
+            <details style="margin-top:var(--s-4);" open>
+              <summary class="accordion-sum">All 16 Detached Ed25519 Signed Mind Receipts (M01 – M30 · Click SHA-256 to Copy)</summary>
+              <div id="mndReceipts"></div>
+            </details>
+          </div>
+
+          <div class="page-full" style="margin-top:var(--s-5);">
+            <div class="chart-toolbar" style="flex-wrap:wrap;gap:var(--s-3);">
+              <div>
+                <span class="micro-upper">Master NS³ Mind Verified Benchmark Ledger</span>
+                <div class="mono-meta" id="mndLedgerCount" style="margin-top:2px;"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;">
+                <div class="seg-group" id="mndLedgerFilters"></div>
+                <input type="search" id="mndLedgerSearch" class="search-input" placeholder="Filter M29, M30, S5, GPT…" aria-label="Filter Mind ledger">
+                <button type="button" class="fig-table-btn" id="mndCsvBtn">Download CSV ↓</button>
+              </div>
+            </div>
+            <div id="mndLedger"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon" role="contentinfo">
+    <div class="spread-container">
+      <div class="colophon-grid">
+        <div class="colophon-col">
+          <span class="logotype logotype--footer"><span class="logotype-brand">NS³ Mind</span><span class="logotype-rule"></span><span class="logotype-title">Architecture Dossier</span></span>
+          <span class="micro-upper" style="margin-top:var(--s-2);">Releases 1.2.0 &amp; 1.3.0 · Invention 04 of 05</span>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">About NS³ Mind</span>
+          <p>Constant-state non-Abelian sequence architecture, 16.7%-KV hybrid language models, and action-faithful world-model verifiers built for long-context efficiency and reliable physical/symbolic tracking.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Evidence Integrity</span>
+          <p>16 detached Ed25519 hardware receipts (<code>M01</code>–<code>M30</code>) across A100-80GB, A100-40GB, L4, and CPU with preregistered protocol hashes.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Proprietary Notice &amp; NDA</span>
+          <p>Closed-source, pre-patent-filing research owned by Harmain Mughal / NS³ Research. Zero kernel internals or architectural equations exposed publicly. Collaboration &amp; licensing under mutual NDA.</p>
+        </div>
+      </div>
+      <div class="colophon-bottom">
+        <a href="#s01" class="back-top">Back to top ↑</a>
+        <span class="mono-meta">Switch inventions in top bar · J / K step spreads · 1–0 jump · G 12-col grid</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="themePanel" class="theme-panel" aria-labelledby="themePanelTitle">
+    <div class="theme-panel-inner" id="themePanelInner">
+      <div class="theme-panel-band">
+        <div class="theme-panel-band-left"><span class="band-folio num">CP</span><h2 id="themePanelTitle">Control panel</h2></div>
+        <button type="button" class="band-btn" id="themePanelClose"><span>Close</span><span class="band-close-x" aria-hidden="true"></span></button>
+      </div>
+      <div class="theme-panel-body">
+        <p class="mono-meta">Colour theme</p>
+        <p class="theme-panel-lede">Recolours every spread, SVG chart and control across 7 WCAG 2.2 AA palettes across all 5 NS³ inventions.</p>
+        <fieldset class="theme-list" id="themeList"><legend class="sr-only">Colour theme</legend></fieldset>
+        <div class="theme-panel-tools">
+          <button type="button" class="seg-btn" id="gridToggleBtn" aria-pressed="false">12-Col Grid Overlay (G)</button>
+          <button type="button" class="seg-btn" id="printReportBtn">Print / Export PDF</button>
+        </div>
+      </div>
+      <div class="theme-panel-footer">
+        <button type="button" class="seg-btn" id="themeReset">Reset to default</button>
+        <span class="mono-meta" id="themeStorageNote">Saved on this device</span>
+      </div>
+      <p id="themeStatus" role="status" aria-live="polite" class="sr-only"></p>
+    </div>
+  </dialog>
+
+  <div role="tooltip" id="tt" hidden><div class="tt-cat" id="ttCat"></div><div class="tt-val" id="ttVal"></div><div class="tt-sub" id="ttSub"></div></div>
+  <div id="toast" class="toast-folio" role="status"></div>
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+
+  <script src="./folio-core.js"></script>
+  <script src="./folio-charts.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const { bootChrome, renderRotatedBars, renderFigureCaption, initReveal, initScrollLoop, el } = window.NS3Folio;
+    const C = window.NS3Charts;
+
+    const SECTIONS = [
+      { id: 's01', num: '01', short: 'Overview', folioL: '002', folioR: '003' },
+      { id: 's02', num: '02', short: 'Evolution', folioL: '010', folioR: '011' },
+      { id: 's03', num: '03', short: '131M LM & WM', folioL: '018', folioR: '019' },
+      { id: 's04', num: '04', short: 'Highlights', folioL: '026', folioR: '027' },
+      { id: 's05', num: '05', short: 'OOD & VRAM', folioL: '034', folioR: '035' },
+      { id: 's06', num: '06', short: 'World Models', folioL: '042', folioR: '043' },
+      { id: 's07', num: '07', short: 'Benchmark Matrix', folioL: '050', folioR: '051' },
+      { id: 's08', num: '08', short: 'Inspector', folioL: '058', folioR: '059' },
+      { id: 's09', num: '09', short: 'Serving Pareto', folioL: '066', folioR: '067' },
+      { id: 's10', num: '10', short: '16 Receipts', folioL: '074', folioR: '075' }
+    ];
+
+    const M29_SHA = '9f7fcfd25486e44a9382b385d3512178a82fe2409865f7963b8d5e543cc21223';
+    const M30_SHA = 'a17486c684f680c712bb64aa0a4ba56c8fa9f004f9b17eb0802316b568a877e6';
+
+    const RECEIPTS = [
+      { id: 'M30 (v1.3)', hw: 'A100-80GB', pillar: 'World Models', rel: 'Mind 1.3', summary: '3-seed Pendulum 0.9907, Reacher 0.9736, Push-T 0.9965 H4-flip AUROC vs 5 rivals', sha256: M30_SHA },
+      { id: 'M29 (v1.3)', hw: 'A100-80GB', pillar: 'Sequence & LM', rel: 'Mind 1.3', summary: 'S5 T128 97.9%, 131M Hybrid 51.76 PPL (#1), 16K B=32 10.33 GB / 5,255 tok/s, MQAR 16-bank 96.2%', sha256: M29_SHA },
+      { id: 'M25R_M26R (v1.2)', hw: 'A100-80GB', pillar: 'Sequence & LM', rel: 'Mind 1.2', summary: 'Mind 1.2 preregistered Triton kernel exactness, 131M equal-compute & extended recall', sha256: '40435bed5b1c050b282206cbebc8cc5597a62ef4801c526998fb8e6e9032c745' },
+      { id: 'M23R_M24R (v1.2)', hw: 'A100-40GB', pillar: 'World Models', rel: 'Mind 1.2', summary: 'Mind 1.2 preregistered 3-seed Pendulum, Reacher & Push-T verification suite', sha256: 'd900abe68bd78baa541d1fde5faf0b926ec0686e1e9d65fa2361f9f981168207' },
+      { id: 'M21 (v1.1)', hw: 'A100-40GB', pillar: 'World Models', rel: 'Mind 1.1', summary: 'Visual OOD world-model control & energy verification qualification', sha256: '71e27f73c6c55e126c3b5a2f08de0dd836b342424baf569277806eaed669eccf' },
+      { id: 'M19_M22 (v1.1)', hw: 'A100-80GB', pillar: 'Sequence & LM', rel: 'Mind 1.1', summary: 'Mind 1.1 sequence kernel, long-horizon recall & stability checks', sha256: 'e074ba7bb8a4b80564dd9ba86997b0ed6a92c7dd6f538baa2cb0896ed209271d' },
+      { id: 'M16 (v0.4)', hw: 'A100-80GB', pillar: 'Sequence & LM', rel: 'Foundation', summary: 'General serving scaling & memory footprint baseline', sha256: '8d37c3aa39159aa5fa6998f931c03d971550d43c38cb075eec12576ea3e90b24' },
+      { id: 'M13 (v0.4)', hw: 'NVIDIA L4', pillar: 'World Models', rel: 'Foundation', summary: 'Visual world-model baseline qualification on L4', sha256: '96dff1dae0275cd25149f2dca71ef85646f388b935d1bf83dcb1fbb4d6c662b4' },
+      { id: 'M12_M15', hw: 'A100-80GB', pillar: 'Sequence & LM', rel: 'Foundation', summary: 'Tier-1 frontier sequence architecture race', sha256: '0cbd5c605d3ed0047f51a978c6d01cdc78cddc550854f768b1d547fc978a22a7' },
+      { id: 'M10', hw: 'A100-80GB', pillar: 'Kernel & Recall', rel: 'Foundation', summary: 'Triton hybrid associative recall (MQAR) qualification', sha256: '092a7426c5aa8c715c362188702846f8e665e3a685eccb056179c93acbbe79bb' },
+      { id: 'M09', hw: 'A100-80GB', pillar: 'Kernel & Recall', rel: 'Foundation', summary: 'v0.2 Triton kernel acceleration & exactness verification', sha256: '3079271f2e63f2505f6a2a6a1a35d09cecd65f96c426287a73ea3f083b23fef0' },
+      { id: 'M08', hw: 'A100-80GB', pillar: 'World Models', rel: 'Foundation', summary: 'Stage-2 native AI Pendulum, PushBlock, TinyStories & NL S5', sha256: 'b7b4e444a7db296a7dba1d67c5ab84df00f41f555a453ae29422f548e33a8a75' },
+      { id: 'M06_M07', hw: 'A100-80GB', pillar: 'LLM Verifier', rel: 'Foundation', summary: 'Qwen2.5-1.5B GSM8K & GSM-Symbolic verifier & adaptive gating (38.7% token savings)', sha256: '9e958babfe13918ddbc3384506dbc63d662173f711c9ede9fe0ef793afae762f' },
+      { id: 'M04_M05', hw: 'NVIDIA L4', pillar: 'Group & Maze', rel: 'Foundation', summary: 'Non-solvable S5×Z4 paradigm race & visual RGB obstacle maze MPC', sha256: 'f6db9ff62d48f52a1570794e4d3f900ba70bcc6862c69b2cd80ea1b8910def91' },
+      { id: 'M02_M03', hw: 'CPU', pillar: 'Group & Maze', rel: 'Foundation', summary: 'Fair S4×Z4 comparison vs AR-Transformer & Coconut latent CoT', sha256: '1027245578ca883b454dbec8da253a7e70dca461bb66731d4bd81a9491044c18' },
+      { id: 'M01', hw: 'CPU', pillar: 'Group & Maze', rel: 'Foundation', summary: 'Collapse & long-horizon drift audit vs EMA-JEPA & LeJEPA (3-seed)', sha256: '8175bcd8fb6ea4086bd61d090b248657084ab13c7fd169ead1715e9296b087d6' }
+    ];
+
+    bootChrome('mind', SECTIONS);
+
+    // §01 Unit Matrix of all 16 signed experiments
+    const matItems = RECEIPTS.map(r => ({ label: r.id, group: r.pillar, groupKey: r.pillar, hw: r.hw, rel: r.rel, cat: r.hw, value: r.rel, sub: r.summary.slice(0, 72) }));
+    const matApi = C.renderUnitMatrix('mndMatrix', matItems, {
+      defaultMode: 'pillar', btnSelector: '[data-matrix-mode]',
+      modes: [
+        { id: 'all', label: 'All' },
+        { id: 'pillar', label: 'Pillar', groupBy: x => x.group },
+        { id: 'hw', label: 'Hardware', groupBy: x => x.hw },
+        { id: 'release', label: 'Release', groupBy: x => x.rel }
+      ],
+      capId: 'cap01', fig: 'FIG. 01',
+      caption: 'All 16 detached Ed25519 signed NS³ Mind receipts (M01–M30) across A100-80GB, A100-40GB, L4, and CPU.'
+    });
+
+    // §02 Stack & Table
+    const stackApi = C.renderStackBar('mndStack', [
+      { label: 'Sequence & LM', short: 'Sequence & LM', count: 5, sub: 'M12_M15, M16, M19_M22, M25R_M26R, M29' },
+      { label: 'World Models', short: 'World Models', count: 5, sub: 'M08, M13, M21, M23R_M24R, M30' },
+      { label: 'Group & Maze', short: 'Group & Maze', count: 3, sub: 'M01, M02_M03, M04_M05' },
+      { label: 'Kernel & Recall', short: 'Kernel & Recall', count: 2, sub: 'M09, M10 Triton MQAR' },
+      { label: 'LLM Verifier', short: 'LLM Verifier', count: 1, sub: 'M06_M07 Qwen2.5-1.5B GSM-Symbolic' }
+    ], { capId: 'cap02', fig: 'FIG. 02', caption: 'Breakdown of the 16 signed Mind experiments by research pillar.', onHover: k => matApi.highlightGroup(k) });
+
+    C.renderDirectoryTable('mndSuites', [
+      { suite: 'M29B · Non-Abelian', scale: 'S₅ (120) & S₄', hw: 'A100-80GB', headline: 'S₅ T128 97.9% · T256 92.6%', rival: 'DeltaProduct 0.91% / 0.65%', highlight: true },
+      { suite: 'M29D · 131M LM', scale: '130.3M (16.7% KV)', hw: 'A100-80GB', headline: 'WT PPL 51.76 · TS 5.84 (#1)', rival: 'GPT 52.49 · Delta 57.97', highlight: true },
+      { suite: 'M29A · 16K Serving', scale: '131M · B=32 L=16K', hw: 'A100-80GB', headline: '10.33 GB · 5,255 tok/s', rival: 'GPT 56.68 GB · 456 tok/s', highlight: true },
+      { suite: 'M29C · Bank Law', scale: '1 → 16 Banks', hw: 'A100-80GB', headline: '96.2% (128kv) · 79.0% (256kv)', rival: '1-bank 40.8% / 20.5%' },
+      { suite: 'M30 · World Models', scale: '1.56M Visual QF', hw: 'A100-80GB', headline: 'Push-T 0.9965 · Reacher 0.9736', rival: 'All 5 Rivals 0.495–0.749', highlight: true },
+      { suite: 'M06_M07 · LLM Gate', scale: 'Qwen2.5-1.5B', hw: 'A100-80GB', headline: '38.7% Token Savings vs Maj4', rival: 'GSM8K & GSM-Symbolic' }
+    ], [
+      { key: 'suite', label: 'Protocol Suite', num: false },
+      { key: 'scale', label: 'Scale / Regime', num: false },
+      { key: 'hw', label: 'GPU', num: false },
+      { key: 'headline', label: 'NS³ Mind 1.3', num: false },
+      { key: 'rival', label: 'Rival Baseline', num: false }
+    ]);
+
+    // §03 Head-to-Head Dumbbell
+    const dumbApi = C.renderDumbbellChart('mndDumbbell', {
+      lm131: {
+        title: 'M29D · 131M Equal-Compute LM (NS³ Hybrid 16.7% KV vs Full-KV GPT)',
+        leftLabel: 'NS³ Mind 1.3 Hybrid (16.7% KV)', rightLabel: 'GPT (100% KV)',
+        xMin: 20, xMax: 65, ticks: [20, 30, 40, 50, 60], fmtTick: v => `${v}`, fmtVal: v => v.toFixed(2),
+        rows: [
+          { label: 'WikiText PPL (lower better)', short: 'WT PPL ↓', ns3: 51.76, base: 52.49, badge: '51.76 vs 52.49 (#1)', sub: 'NLL 3.9466 vs 3.9607 (DeltaProduct 57.97)', highlight: true },
+          { label: 'HellaSwag Acc (%)', short: 'HellaSwag %', ns3: 30.75, base: 28.75, badge: '30.75% (+2.0)', sub: 'Beats GPT 28.75% & DeltaProduct 29.75%' },
+          { label: 'ARC-Easy Acc (%)', short: 'ARC-Easy %', ns3: 32.00, base: 31.25, badge: '32.00% (+0.75)', sub: 'DeltaProduct 32.75%' },
+          { label: 'GSM8K 4-Choice (%)', short: 'GSM8K %', ns3: 29.00, base: 28.50, badge: '29.00% (#1)', sub: 'Beats GPT 28.5% & DeltaProduct 26.0%' },
+          { label: 'MBPP Code 4-Choice (%)', short: 'MBPP Code %', ns3: 26.50, base: 23.50, badge: '26.50% (+3.0)', sub: '#1 overall vs GPT 23.5% & DeltaProduct 25.5%', highlight: true }
+        ]
+      },
+      wm_pusht: {
+        title: 'M30 · Wrong-Action H4-Flip AUROC (%) vs Best Rival',
+        leftLabel: 'NS³ Mind 1.3', rightLabel: 'Strongest Rival',
+        xMin: 40, xMax: 102, ticks: [40, 55, 70, 85, 100], fmtTick: v => `${v}%`, fmtVal: v => `${v.toFixed(1)}%`,
+        rows: [
+          { label: 'Push-T · H4 Action Flip', short: 'Push-T H4', ns3: 99.65, base: 51.55, badge: '99.7% vs 51.6%', sub: 'vs Video Trans-WM 51.6%; LeWM/ViT/Mamba ~50%', highlight: true },
+          { label: 'Push-T · H4 Random Action', short: 'Push-T Rand', ns3: 97.02, base: 51.06, badge: '97.0% vs 51.1%', sub: '3-seed A100-80GB' },
+          { label: 'Reacher · H4 Action Flip', short: 'Reacher H4', ns3: 97.36, base: 74.89, badge: '97.4% vs 74.9%', sub: 'vs EMA-JEPA 74.9%; LeWM/ViT/Mamba ~50%', highlight: true },
+          { label: 'Reacher · H4 Random Action', short: 'Reacher Rand', ns3: 88.40, base: 74.33, badge: '88.4% vs 74.3%', sub: 'vs EMA-JEPA 74.3%' },
+          { label: 'Pendulum · H4 Action Flip', short: 'Pendulum H4', ns3: 99.07, base: 93.97, badge: '99.1% vs 94.0%', sub: 'vs LeJEPA 94.0% & EMA-JEPA 90.7%' }
+        ]
+      },
+      s5_race: {
+        title: 'M29B · Zero-Shot Non-Abelian Extrapolation (Trained T=8)',
+        leftLabel: 'NS³ Mind 1.3', rightLabel: 'DeltaProduct v13',
+        xMin: 0, xMax: 102, ticks: [0, 25, 50, 75, 100], fmtTick: v => `${v}%`, fmtVal: v => `${v.toFixed(1)}%`,
+        rows: [
+          { label: 'S₅ · T=32 (4× OOD)', short: 'S₅ T=32', ns3: 99.74, base: 5.86, badge: '99.7% vs 5.9%', sub: 'DeltaProduct already near collapse' },
+          { label: 'S₅ · T=128 (16× OOD)', short: 'S₅ T=128', ns3: 97.92, base: 0.91, badge: '97.9% vs 0.9%', sub: '3-seed std ±0.80%', highlight: true },
+          { label: 'S₅ · T=256 (32× OOD)', short: 'S₅ T=256', ns3: 92.58, base: 0.65, badge: '92.6% vs 0.7%', sub: '3-seed std ±3.68%', highlight: true },
+          { label: 'S₄ Unseen · T=64 (8× OOD)', short: 'S₄ T=64', ns3: 94.27, base: 11.46, badge: '94.3% vs 11.5%', sub: 'Unseen group architecture transfer' },
+          { label: 'S₄ Unseen · T=128 (16× OOD)', short: 'S₄ T=128', ns3: 72.27, base: 4.56, badge: '72.3% vs 4.6%', sub: '15.8× accuracy advantage' }
+        ]
+      }
+    }, { defaultKey: 'lm131', btnSelector: '[data-bench-regime]', capId: 'cap03', fig: 'FIG. 03', caption: 'Preregistered A100-80GB head-to-head races across 131M LM, 3-env World Models, and non-Abelian state tracking.' });
+
+    // §04 Signature Rotated Bars
+    const SIGS = {
+      s5: {
+        kicker: 'M29B · Strict Non-Abelian S₅ Extrapolation (Trained T=8 Only)', lead: '97.9 %',
+        cap: 'zero-shot 3-seed accuracy at T=128 (16× training length) and 92.58% at T=256 (32× OOD), while DeltaProduct collapses to 0.91%.',
+        labels: ['S₅ T=16 (2×)', 'S₅ T=128 (16×)', 'S₅ T=256 (32×)'], values: [100, 98, 93],
+        exact: ['100.0% (vs DeltaProduct 54.6%)', '97.92% ± 0.80% (vs DeltaProduct 0.91%)', '92.58% ± 3.68% (vs DeltaProduct 0.65%)']
+      },
+      wm: {
+        kicker: 'M30 · Action-Faithful World-Model Verifier (3-Seed A100-80GB)', lead: '0.997',
+        cap: 'Push-T wrong-action H4-flip AUROC (99.65%), plus 99.07% on Pendulum and 97.36% on Reacher where ViT/Mamba/LeWorldModel score ~50%.',
+        labels: ['Push-T H4-Flip', 'Pendulum H4-Flip', 'Reacher H4-Flip'], values: [100, 99, 97],
+        exact: ['0.9965 (all 5 rivals 0.495–0.516)', '0.9907 (LeJEPA 0.940, EMA-JEPA 0.907)', '0.9736 (EMA-JEPA 0.749, others ~0.50)']
+      },
+      serve: {
+        kicker: 'M29A · 16K B=32 Long-Context Serving (131M · A100-80GB)', lead: '81.8 %',
+        cap: 'peak VRAM eliminated vs. full-KV GPT (10.33 GB vs 56.68 GB) with 99.6% smaller recurrent state (73.4 MB vs 18.43 GB) and 11.5× faster decode.',
+        labels: ['State Saved vs GPT', 'Peak VRAM Saved', 'Pure Speed vs GPT'], values: [100, 82, 92],
+        exact: ['99.60% state reduction (73.4 MB vs 18,432 MB)', '81.77% peak VRAM saved (10.33 vs 56.68 GB)', '5,254.8 tok/s vs GPT 455.9 tok/s (11.5× faster)']
+      },
+      lm: {
+        kicker: 'M29D · 131M Equal-Compute Hybrid LM (16.7% KV Cache)', lead: '83.3 %',
+        cap: 'KV cache eliminated while beating 100%-KV GPT on WikiText PPL (51.76 vs 52.49), TinyStories PPL (5.84 vs 5.96), HellaSwag, GSM8K & MBPP.',
+        labels: ['KV Eliminated', 'WT PPL #1 Win', 'MBPP +3.0 pts'], values: [83, 100, 100],
+        exact: ['83.3% KV cache removed (16.7% active KV)', '51.76 PPL (#1 vs GPT 52.49 & Delta 57.97)', '26.5% MBPP (#1 vs GPT 23.5% & Delta 25.5%)']
+      }
+    };
+    let curSig = 's5';
+    const sigBars = renderRotatedBars(document.getElementById('mndRotBars'), {
+      labels: SIGS.s5.labels, colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
+      onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'], values: SIGS.s5.values
+    }, { maxVal: 100, getTooltip: i => { const r = SIGS[curSig]; return { cat: r.labels[i], val: `${r.values[i]} %`, sub: r.exact[i] }; } });
+    renderFigureCaption('cap04', { fig: 'FIG. 04', caption: 'Signature metrics from signed A100-80GB receipts M29 and M30.', cols: [{ label: 'Pillar', num: false }, { label: 'M1', num: true }, { label: 'M2', num: true }, { label: 'M3', num: true }], getRows: () => Object.values(SIGS).map(r => [r.kicker.split('·')[1].trim(), `${r.labels[0]}: ${r.values[0]}%`, `${r.labels[1]}: ${r.values[1]}%`, `${r.labels[2]}: ${r.values[2]}%`]) });
+    document.querySelectorAll('[data-sig-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curSig = btn.getAttribute('data-sig-key');
+        document.querySelectorAll('[data-sig-key]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        const r = SIGS[curSig];
+        sigBars.update(r.values, r.labels);
+        document.getElementById('sigKicker').textContent = r.kicker;
+        document.getElementById('sigLead').textContent = r.lead;
+        document.getElementById('sigCap').textContent = r.cap;
+      });
+    });
+
+    // §05 Multi-Line Scaling Trajectories
+    const trajApi = C.renderLineTrajectory('mndTraj', 'mndMilestones', 'mndMilestoneDetail', {
+      s5: {
+        title: 'M29B · Strict Non-Abelian S₅ OOD Tracking (Trained T=8 Only)',
+        xLabels: ['T8', 'T16', 'T32', 'T64', 'T128', 'T256', 'T512'], yMin: 0, yMax: 100, yUnit: '%',
+        series: [
+          { label: 'NS³ Mind 1.3 (264K)', short: 'Mind 1.3', color: 'var(--violet)', bold: true, values: [100.0, 100.0, 99.74, 99.61, 97.92, 92.58, 64.06] },
+          { label: 'DeltaProduct (509K)', short: 'DeltaProd', color: 'var(--vermilion)', dashed: true, values: [99.87, 54.56, 5.86, 0.78, 0.91, 0.65, 0.65] }
+        ],
+        milestones: [
+          { short: 'T8 (ID)', tag: 'T = 8 · Training Horizon', stat: '100.0% vs 99.87%', title: 'Identical In-Distribution Convergence', desc: 'Both models saturate on T=8 (NS³ Mind uses 264K params — half of DeltaProduct\'s 509K params).' },
+          { short: 'T32 (4×)', tag: 'T = 32 · 4× Length OOD', stat: '99.74% vs 5.86%', title: 'Baseline Collapse Begins Immediately', desc: 'DeltaProduct falls to 5.86% at 4× length while NS³ Mind 1.3 maintains 99.74% exact state tracking.' },
+          { short: 'T128 (16×)', tag: 'T = 128 · 16× Length OOD', stat: '97.92% vs 0.91%', title: '107× Accuracy Advantage at 16× OOD', desc: 'Three-seed mean 97.92% ± 0.80% vs random-chance 0.91% (1/120 = 0.83%) for DeltaProduct.' },
+          { short: 'T256–512', tag: 'T = 256 / 512 · Extreme OOD', stat: '92.58% → 64.06%', title: 'Sustained Tracking & Honest T512 Variance', desc: '92.58% ± 3.68% at 32× OOD; at 64× OOD (T=512), mean stays 64.06% with candidly disclosed ±31.0% seed variance.' }
+        ]
+      },
+      s4: {
+        title: 'M29B · Unseen Non-Abelian S₄ Group Tracking (Trained T=8)',
+        xLabels: ['T8', 'T16', 'T32', 'T64', 'T128', 'T256'], yMin: 0, yMax: 100, yUnit: '%',
+        series: [
+          { label: 'NS³ Mind 1.3 (246K)', short: 'Mind 1.3', color: 'var(--violet)', bold: true, values: [100.0, 100.0, 99.74, 94.27, 72.27, 50.26] },
+          { label: 'DeltaProduct (490K)', short: 'DeltaProd', color: 'var(--vermilion)', dashed: true, values: [99.74, 77.99, 32.16, 11.46, 4.56, 4.43] }
+        ],
+        milestones: [
+          { short: 'T32', tag: 'S₄ T=32 (4× OOD)', stat: '99.74% vs 32.16%', title: 'Unseen Group Architecture Generalization', desc: 'Without re-tuning for S₄ (order 24), NS³ Mind 1.3 holds 99.74% at T=32 and 94.27% at T=64.' },
+          { short: 'T256', tag: 'S₄ T=256 (32× OOD)', stat: '50.26% vs 4.43%', title: '11.3× Advantage at 32× Length', desc: 'DeltaProduct hits uniform random chance (1/24 = 4.17%) by T=128 while Mind 1.3 sustains 72.3% (T128) and 50.3% (T256).' }
+        ]
+      },
+      vram: {
+        title: 'M29A · 131M Peak Serving VRAM Scaling (A100-80GB)',
+        xLabels: ['B16·512', 'B16·4K', 'B16·16K', 'B32·16K'], yMin: 0, yMax: 60, fmtY: v => `${v.toFixed(0)} GB`,
+        series: [
+          { label: 'NS³ Pure (0% KV)', short: 'NS³ Pure', color: 'var(--violet)', bold: true, values: [2.86, 4.72, 5.82, 10.33] },
+          { label: 'NS³ Hybrid (16.7% KV)', short: 'NS³ Hybrid', color: 'var(--magenta)', values: [2.94, 5.13, 11.00, 20.68] },
+          { label: 'Mamba (0% KV)', short: 'Mamba', color: 'var(--ink-2)', values: [1.65, 4.17, 12.65, 23.95] },
+          { label: 'GPT (100% KV)', short: 'GPT', color: 'var(--vermilion)', dashed: true, values: [2.15, 8.25, 29.01, 56.68] }
+        ],
+        milestones: [
+          { short: 'B16·4K', tag: '4K Context Crossover', stat: '4.72 vs 8.25 GB', title: 'GPT KV Blowup Overtakes Constant State', desc: 'At 4K context, GPT already allocates 2.30 GB of KV cache (8.25 GB peak), while NS³ Pure holds a flat 36.7 MB state.' },
+          { short: 'B32·16K', tag: '16K B=32 High Concurrency', stat: '10.33 vs 56.68 GB', title: '5.5× Lower Peak VRAM than GPT, 2.3× Lower than Mamba', desc: 'NS³ Pure serves 32×16K streams in 10.33 GB (73.4 MB state, 5,254.8 tok/s) while GPT consumes 56.68 GB (18.43 GB KV, 455.9 tok/s).' }
+        ]
+      },
+      mqar: {
+        title: 'M29C · Multi-Bank Recall Scaling Law (1 → 16 Banks)',
+        xLabels: ['32kv', '64kv', '128kv OOD', '256kv OOD'], yMin: 0, yMax: 100, yUnit: '%',
+        series: [
+          { label: '16 Banks (128 KiB)', short: '16-Bank', color: 'var(--violet)', bold: true, values: [99.93, 99.37, 96.22, 79.02] },
+          { label: '8 Banks (64 KiB)', short: '8-Bank', color: 'var(--magenta)', values: [100.0, 99.32, 94.69, 72.51] },
+          { label: '1 Bank (8 KiB)', short: '1-Bank', color: 'var(--vermilion)', dashed: true, values: [93.07, 70.87, 40.80, 20.52] }
+        ],
+        milestones: [
+          { short: '1→8 Banks', tag: '8-Bank Sparse Routing', stat: '94.7% at 128kv OOD', title: 'Massive OOD Associative Recall Jump', desc: 'Expanding from 1 bank (8 KiB) to 8 banks (64 KiB, k_act=2) lifts 128-KV OOD recall from 40.8% to 94.7% and 32-KV exact match from 7.3% to 100.0%.' },
+          { short: '16 Banks', tag: '16-Bank Scaling Law', stat: '96.2% / 79.0% OOD', title: 'Predictable Capacity Scaling at 256-KV OOD', desc: '16 banks (128 KiB) reaches 96.22% token recall at 128-KV OOD and 79.02% at 256-KV OOD with stable sparse routing.' }
+        ]
+      }
+    }, { defaultKey: 's5', btnSelector: '[data-traj-mode]', capId: 'cap05', fig: 'FIG. 05', caption: 'Scroll-drawn trajectories across M29A, M29B, and M29C (A100-80GB signed receipt M29).' });
+
+    // §06 World-Model & 4-Way Ablation Grouped Bars (Clean 2-line non-overlapping x-labels!)
+    const wbWmCfg = {
+      title: 'M30 · Wrong-Action H4-Flip AUROC (%) Across 3 Control Environments',
+      yMax: 100, unit: '%',
+      series: [
+        { key: 'pusht', label: 'Push-T (%)', color: 'var(--violet)' },
+        { key: 'reach', label: 'Reacher (%)', color: 'var(--vermilion)' },
+        { key: 'pend', label: 'Pendulum (%)', color: 'var(--magenta)' }
+      ],
+      items: [
+        { label: 'NS³ Mind 1.3', xLines: ['NS³ Mind', 'v1.3'], fullLabel: 'NS³ Mind Visual QF / Leapfrog v1.3', pusht: 99.65, reach: 97.36, pend: 99.07, highlight: true },
+        { label: 'EMA-JEPA', xLines: ['EMA-', 'JEPA'], fullLabel: 'EMA-JEPA', pusht: 49.46, reach: 74.89, pend: 90.69 },
+        { label: 'LeJEPA', xLines: ['LeJEPA', '(Pend)'], fullLabel: 'LeJEPA (SIGReg, Pendulum)', pusht: 0, reach: 0, pend: 93.97, sub: 'Pendulum-only baseline; LeWorldModel below for visual envs' },
+        { label: 'LeWorldModel', xLines: ['Official', 'LeWM'], fullLabel: 'Official LeWorldModel', pusht: 50.13, reach: 49.97, pend: 0 },
+        { label: 'ViT-WM', xLines: ['Matched', 'ViT-WM'], fullLabel: 'Matched ViT-WM', pusht: 50.11, reach: 49.85, pend: 0 },
+        { label: 'Vid Trans', xLines: ['Vid Trans', 'WM'], fullLabel: 'Video Transformer-WM', pusht: 51.55, reach: 50.37, pend: 0 },
+        { label: 'Mamba-WM', xLines: ['Mamba', 'WM'], fullLabel: 'Mamba-WM (SSM)', pusht: 50.28, reach: 49.92, pend: 0 }
+      ]
+    };
+    const wbAblCfg = {
+      title: 'M29E · S₅ 4-Way Architecture Ablation (Strict T=8 Training)',
+      yMax: 100, unit: '%',
+      series: [
+        { key: 't64', label: 'T=64 (8×)', color: 'var(--magenta)' },
+        { key: 't128', label: 'T=128 (16×)', color: 'var(--violet)' },
+        { key: 't256', label: 'T=256 (32×)', color: 'var(--vermilion)' }
+      ],
+      items: [
+        { label: 'Mind v1.3', xLines: ['NS³ Mind', 'v1.3 (3-seed)'], t64: 99.61, t128: 97.92, t256: 92.58, highlight: true },
+        { label: 'Full Dense', xLines: ['Full Dense', '64 KiB'], t64: 98.83, t128: 96.48, t256: 76.95 },
+        { label: 'Quotient Only', xLines: ['Quotient', 'Only'], t64: 85.16, t128: 78.12, t256: 72.66 },
+        { label: 'Fiber Only', xLines: ['Fiber', 'Only'], t64: 0.78, t128: 0.0, t256: 0.39, sub: 'Proves quotient component is essential for non-Abelian tracking' }
+      ]
+    };
+    const grpApi = C.renderGroupedColumns('mndGrouped', wbWmCfg);
+    document.querySelectorAll('[data-wb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.getAttribute('data-wb');
+        document.querySelectorAll('[data-wb]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        document.getElementById('mndWbTitle').textContent = m === 'wm' ? 'M30 Wrong-Action H4-Flip AUROC (3-Seed A100-80GB)' : 'M29E 4-Way S₅ Architecture Ablation';
+        grpApi.redraw(m === 'wm' ? wbWmCfg : wbAblCfg);
+      });
+    });
+    const elB = document.getElementById('mndBatch'), elCtx = document.getElementById('mndCtx');
+    function updateMndCalc() {
+      const b = parseInt(elB.value, 10), ctxK = parseInt(elCtx.value, 10);
+      document.getElementById('mndBatchVal').textContent = String(b);
+      document.getElementById('mndCtxVal').textContent = `${ctxK}K`;
+      // Exact M29A scaling: at B=32, L=16K -> GPT KV = 18.432 GB, Hybrid = 3.133 GB, Pure = 73.383 MB (invariant to L!)
+      const gptGb = 18.432 * (b / 32) * (ctxK / 16);
+      const hybGb = (3.072 * (b / 32) * (ctxK / 16)) + (0.061 * (b / 32));
+      const pureMb = 73.383 * (b / 32);
+      document.getElementById('mndOutGpt').textContent = `${gptGb.toFixed(1)} GB`;
+      document.getElementById('mndOutHyb').textContent = `${hybGb.toFixed(1)} GB`;
+      document.getElementById('mndOutPure').textContent = pureMb >= 1000 ? `${(pureMb / 1024).toFixed(2)} GB` : `${Math.round(pureMb)} MB`;
+    }
+    [elB, elCtx].forEach(i => i.addEventListener('input', updateMndCalc));
+    updateMndCalc();
+    renderFigureCaption('cap06', { fig: 'FIG. 06', caption: 'M30 wrong-action H4-flip AUROC across 3 environments and M29E 4-way S₅ ablation.', cols: [{ label: 'Model', num: false }, { label: 'Push-T', num: true }, { label: 'Reacher', num: true }, { label: 'Pendulum', num: true }], getRows: () => wbWmCfg.items.map(i => [i.fullLabel, i.pusht ? `${i.pusht.toFixed(1)}%` : '—', i.reach ? `${i.reach.toFixed(1)}%` : '—', i.pend ? `${i.pend.toFixed(1)}%` : '—']) });
+
+    // §07 Heatmap
+    C.renderSortableHeatmap('mndHeatmap', {
+      m30: {
+        title: 'M30 World-Model Verifier Matrix (3-Seed A100-80GB)',
+        rowHeader: 'World Model (M30)',
+        cols: [
+          { label: 'Push-T H4-Flip (%)', fmt: v => v.toFixed(1) },
+          { label: 'Push-T H4-Rand (%)', fmt: v => v.toFixed(1) },
+          { label: 'Reacher H4-Flip (%)', fmt: v => v.toFixed(1) },
+          { label: 'Reacher H4-Rand (%)', fmt: v => v.toFixed(1) },
+          { label: 'Pendulum H4-Flip (%)', fmt: v => v.toFixed(1) }
+        ],
+        rows: [
+          { label: 'NS³ Mind v1.3 (Visual QF / Leapfrog)', vals: [99.65, 97.02, 97.36, 88.40, 99.07], sub: '#1 across all 3 environments & both action corruption suites' },
+          { label: 'EMA-JEPA', vals: [49.46, 51.00, 74.89, 74.33, 90.69], sub: 'Collapses to 49.5% on Push-T' },
+          { label: 'LeJEPA (SIGReg)', vals: [null, null, null, null, 93.97], sub: 'Evaluated on Pendulum (M30A)' },
+          { label: 'Video Transformer-WM', vals: [51.55, 51.06, 50.37, 50.69, null], sub: 'Random chance on action flips' },
+          { label: 'Mamba-WM (SSM)', vals: [50.28, 50.44, 49.92, 49.79, null], sub: 'Random chance on action flips' },
+          { label: 'Official LeWorldModel', vals: [50.13, 50.23, 49.97, 50.01, null], sub: '1.00 off-manifold only; 0.50 action flip' },
+          { label: 'Matched ViT-WM', vals: [50.11, 50.14, 49.85, 49.79, null], sub: 'Random chance on action flips' }
+        ]
+      },
+      m29: {
+        title: 'M29 131M Language Model & 16K Serving Matrix',
+        rowHeader: '131M Architecture (M29)',
+        cols: [
+          { label: 'KV Saved (%)', fmt: v => v.toFixed(1) },
+          { label: '16K VRAM Saved (%)', fmt: v => v.toFixed(1) },
+          { label: 'HellaSwag (%)', fmt: v => v.toFixed(1) },
+          { label: 'ARC-Easy (%)', fmt: v => v.toFixed(1) },
+          { label: 'MBPP Code (%)', fmt: v => v.toFixed(1) }
+        ],
+        rows: [
+          { label: 'NS³ Mind 1.3 Hybrid (16.7% KV)', vals: [83.3, 63.5, 30.75, 32.00, 26.50], sub: '#1 WT PPL (51.76) & #1 TS PPL (5.84) & #1 MBPP' },
+          { label: 'NS³ Mind 1.3 Pure (0% KV)', vals: [100.0, 81.8, 28.00, 32.00, 25.00], sub: 'Lowest 16K B=32 VRAM (10.33 GB), 5,255 tok/s' },
+          { label: 'DeltaProduct v13 (0% KV)', vals: [100.0, null, 29.75, 32.75, 25.50], sub: 'WT PPL 57.97; fails S5 OOD (0.91% at T128)' },
+          { label: 'GPT Baseline (100% KV)', vals: [0.0, 0.0, 28.75, 31.25, 23.50], sub: '56.68 GB VRAM & 455.9 tok/s at 16K B=32' }
+        ]
+      }
+    }, { defaultSuite: 'm30', btnSelector: '[data-hm-suite]', threshInputId: 'mndHmThresh', threshOutId: 'mndHmThreshOut', capId: 'cap07', fig: 'FIG. 07', caption: 'Cross-model comparison across M30 World Models and M29 131M LM / 16K serving.' });
+
+    // §08 Inspector + Waffle
+    const wafApi = C.initWaffleLattice('mndWaffleSvg', 'mndWafNum', 'mndWafSub');
+    const SCENS = [
+      { id: 'ms1', title: 'M29B · S₅ T128 Zero-Shot OOD', tag: '16× Training Length', pct: 98, a: '97.92% ± 0.80% (T256: 92.58%)', b: 'DeltaProduct: 0.91% (T128) · 0.65% (T256)', note: 'Trained strictly on T=8 sequences with 264K parameters (half of DeltaProduct\'s 509K).' },
+      { id: 'ms2', title: 'M30B · Push-T Action Verifier', tag: '3-Seed A100-80GB', pct: 100, a: '0.9965 H4-flip AUROC · 0.9702 H4-rand', b: 'EMA-JEPA 0.495 · LeWM 0.501 · ViT 0.501 · VidTrans 0.516 · Mamba 0.503', note: 'Detects physically inconsistent action-conditioned rollouts; closed-loop visual MPC remains open.' },
+      { id: 'ms3', title: 'M29D · 131M Hybrid LM (#1 PPL)', tag: '16.7% KV Cache', pct: 83, a: 'WT PPL 51.76 (NLL 3.9466) · TS PPL 5.84', b: 'Full-KV GPT: 52.49 PPL · DeltaProduct: 57.97 PPL', note: '83.3% KV eliminated while winning WT, TS, HellaSwag (30.8%), GSM8K (29.0%), and MBPP (26.5%).' },
+      { id: 'ms4', title: 'M29A · 16K B=32 Serving', tag: 'Constant 73.4 MB State', pct: 82, a: '10.33 GB peak VRAM · 5,254.8 tok/s (CUDA-Graph)', b: 'GPT: 56.68 GB · 455.9 tok/s | Mamba: 23.95 GB · 12,218 tok/s', note: '81.8% peak VRAM saved vs GPT; 2.3× smaller peak VRAM than Mamba at 16K B=32.' },
+      { id: 'ms5', title: 'M29C · 16-Bank MQAR Scaling', tag: '128 KiB Sparse State', pct: 96, a: '96.22% (128-KV OOD) · 79.02% (256-KV OOD)', b: '1-Bank: 40.80% (128-KV) · 20.52% (256-KV)', note: 'Clean multi-bank capacity law scaling from 1 → 4 → 8 → 16 banks.' }
+    ];
+    const mScenHost = document.getElementById('mndScenarios');
+    const mDetail = document.getElementById('mndDetailBox');
+    function pickM(sc) {
+      mScenHost.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === sc.id)));
+      wafApi.update(sc.pct, `${sc.pct}% · ${sc.title}`);
+      mDetail.innerHTML = `
+        <div class="replay-row"><span class="replay-lbl">NS³ Mind 1.3</span><strong style="color:var(--violet-ink);">${sc.a}</strong></div>
+        <div class="replay-row"><span class="replay-lbl">Rivals</span><span>${sc.b}</span></div>
+        <div class="replay-row"><span class="replay-lbl">Protocol Note</span><span>${sc.note}</span></div>
+      `;
+    }
+    SCENS.forEach((sc, i) => {
+      const b = el('button', { type: 'button', class: 'preset-card', 'data-id': sc.id, 'aria-pressed': String(i === 0) }, [
+        el('div', { style: 'font-weight:600;font-size:13px;', text: sc.title }),
+        el('div', { class: 'mono-meta', text: sc.tag })
+      ]);
+      b.addEventListener('click', () => pickM(sc));
+      mScenHost.appendChild(b);
+    });
+    pickM(SCENS[0]);
+
+    // §09 Scatter Pareto
+    C.renderScatterChart('mndScatter', {
+      serve16k: {
+        title: 'M29A · 16K B=32 Peak VRAM vs Decode Throughput (A100-80GB)',
+        xLabel: 'Peak Serving VRAM (GB — lower is better)', yLabel: 'Decode Throughput (tok/s — higher is better)',
+        xMin: 0, xMax: 62, yMin: 0, yMax: 13500, fmtX: v => `${v.toFixed(0)} GB`, fmtY: v => `${(v / 1000).toFixed(1)}K`,
+        points: [
+          { x: 10.33, y: 5254.8, shape: 'diamond', highlight: true, label: 'NS³ Mind 1.3 Pure (CG)', tag: 'NS³ Pure (10.3 GB · 5.3K/s)', sub: '73.4 MB state · 5.5× smaller & 11.5× faster than GPT' },
+          { x: 20.68, y: 688.9, shape: 'square', color: 'var(--magenta)', label: 'NS³ Mind 1.3 Hybrid (Eager)', tag: 'NS³ Hybrid (20.7 GB · Eager)', sub: '16.7% KV · CUDA-Graph hybrid pending' },
+          { x: 23.95, y: 12218.4, shape: 'triangle', color: 'var(--ink-2)', label: 'Mamba (CG)', tag: 'Mamba (24.0 GB · 12.2K/s)', sub: 'Fast raw SSM decode; 2.3× higher VRAM than NS³ Pure' },
+          { x: 56.68, y: 455.9, shape: 'circle', color: 'var(--vermilion)', label: 'GPT (100% KV)', tag: 'GPT (56.7 GB · 456/s)', sub: '18.43 GB KV cache bottleneck' }
+        ]
+      },
+      lm_kv: {
+        title: 'M29D · 131M Equal-Compute WikiText Perplexity vs KV Cache Ratio',
+        xLabel: 'KV Cache Ratio (% of Full Transformer)', yLabel: 'WikiText-2 Perplexity (lower is better)',
+        xMin: -5, xMax: 108, yMin: 50, yMax: 63, fmtX: v => `${Math.max(0, Math.round(v))}%`, fmtY: v => v.toFixed(1),
+        points: [
+          { x: 16.7, y: 51.76, shape: 'diamond', highlight: true, label: 'NS³ Mind 1.3 Hybrid', tag: 'NS³ Hybrid (16.7% KV · 51.76 #1)', sub: 'Beats full-KV GPT with 83.3% less KV' },
+          { x: 100.0, y: 52.49, shape: 'circle', color: 'var(--vermilion)', label: 'GPT (100% KV)', tag: 'GPT (100% KV · 52.49)', sub: 'Full quadratic KV cache' },
+          { x: 0.0, y: 57.97, shape: 'triangle', color: 'var(--ink-2)', label: 'DeltaProduct v13', tag: 'DeltaProduct (0% KV · 57.97)', sub: '0% KV; fails S5 OOD' },
+          { x: 0.0, y: 61.45, shape: 'square', color: 'var(--magenta)', label: 'NS³ Mind 1.3 Pure', tag: 'NS³ Pure (0% KV · 61.45)', sub: 'Constant 73.4 MB state; lowest serving VRAM' }
+        ]
+      }
+    }, { defaultKey: 'serve16k', btnSelector: '[data-scat-mode]', capId: 'cap09', fig: 'FIG. 09', caption: 'Serving VRAM vs throughput (M29A) and equal-compute 131M perplexity vs KV ratio (M29D).' });
+
+    // §10 Closing Bars, All 16 Receipts & Master Ledger
+    const closeBars = renderRotatedBars(document.getElementById('mndClosingBars'), {
+      labels: ['Push-T Verif.', 'S₅ T128 OOD', '131M KV Saved'],
+      colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
+      onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'],
+      values: [100, 98, 83]
+    }, { maxVal: 100 });
+    renderFigureCaption('cap10', { fig: 'FIG. 10', caption: 'Mind 1.3 flagship headline metrics across M29 and M30.', cols: [{ label: 'Metric', num: false }, { label: 'Result', num: true }], getRows: () => [['Push-T H4-Flip AUROC', '99.65%'], ['S₅ T128 OOD (16×)', '97.92%'], ['131M Hybrid KV Freed', '83.3% (#1 PPL)']] });
+
+    C.renderReceiptsTable('mndReceipts', RECEIPTS.map(r => ({ id: r.id, hw: `${r.hw} · ${r.pillar}`, summary: r.summary, sha256: r.sha256, scheme: 'Ed25519' })));
+
+    const ledgerRows = [
+      { title: 'M29B · Non-Abelian S₅ T=128 (16× OOD, 3-seed)', group: 'M29 Sequence', groupKey: 'm29', hw: 'A100-80GB', metricA: '97.92%', metricB: 'DeltaProduct 0.91%', scorePct: 97.9, detail: 'T256: 92.58% · T512: 64.06% · 264K params', proof: M29_SHA, highlight: true },
+      { title: 'M29B · Unseen Non-Abelian S₄ T=64 / T=128', group: 'M29 Sequence', groupKey: 'm29', hw: 'A100-80GB', metricA: '94.3% / 72.3%', metricB: 'DeltaProduct 11.5% / 4.6%', scorePct: 94.3, detail: 'T256: 50.26% vs 4.43%', proof: M29_SHA },
+      { title: 'M29D · 131M Hybrid LM (16.7% KV) Equal-Compute', group: 'M29 LM', groupKey: 'm29', hw: 'A100-80GB', metricA: '51.76 PPL (#1)', metricB: 'GPT 52.49 · Delta 57.97', scorePct: 83.3, detail: 'WT NLL 3.9466 · TS NLL 1.7651 · HellaSwag 30.8% · MBPP 26.5%', proof: M29_SHA, highlight: true },
+      { title: 'M29A · 16K B=32 Serving Peak VRAM & Throughput', group: 'M29 Serving', groupKey: 'm29', hw: 'A100-80GB', metricA: '10.33 GB', metricB: '5,255 tok/s vs GPT 56.7 GB', scorePct: 81.8, detail: '73.4 MB constant state (99.6% state reduction vs GPT 18.4 GB)', proof: M29_SHA, highlight: true },
+      { title: 'M29C · 16-Bank MQAR Scaling (128-KV & 256-KV OOD)', group: 'M29 Recall', groupKey: 'm29', hw: 'A100-80GB', metricA: '96.2% / 79.0%', metricB: '1-Bank 40.8% / 20.5%', scorePct: 96.2, detail: '128 KiB sparse routed state · 32kv 99.93% · 64kv 99.37%', proof: M29_SHA },
+      { title: 'M29E · 4-Way S₅ Ablation (Quotient vs Fiber)', group: 'M29 Ablation', groupKey: 'm29', hw: 'A100-80GB', metricA: '97.9% vs 0.0%', metricB: 'Quotient-only 78.1%', scorePct: 97.9, detail: 'Fiber-only collapses to 0.0% at T128; Full Dense 96.5%', proof: M29_SHA },
+      { title: 'M30B · Push-T Visual QF Wrong-Action Verifier', group: 'M30 World Model', groupKey: 'm30', hw: 'A100-80GB', metricA: '0.9965 AUROC', metricB: 'All 5 Rivals 0.495–0.516', scorePct: 99.7, detail: '3-seed H4_flip 0.9965 · H4_rand 0.9702 · H1_flip 0.9498', proof: M30_SHA, highlight: true },
+      { title: 'M30B · Reacher Visual QF Wrong-Action Verifier', group: 'M30 World Model', groupKey: 'm30', hw: 'A100-80GB', metricA: '0.9736 AUROC', metricB: 'EMA-JEPA 0.749 · Others ~0.50', scorePct: 97.4, detail: '3-seed H4_flip 0.9736 · OOD R² 0.4374 (#1)', proof: M30_SHA, highlight: true },
+      { title: 'M30A · Pendulum Leapfrog+IDM Verifier', group: 'M30 World Model', groupKey: 'm30', hw: 'A100-80GB', metricA: '0.9907 AUROC', metricB: 'LeJEPA 0.940 · EMA 0.907', scorePct: 99.1, detail: '3-seed H4_flip 0.9907 · H4_rand 0.9643 · H4_off 1.000', proof: M30_SHA },
+      { title: 'M25R_M26R · Mind 1.2 Preregistered Kernel & LM', group: 'Mind 1.2', groupKey: 'v12', hw: 'A100-80GB', metricA: 'Gate0 PASS', metricB: 'CUDA-Graph err 0.0', scorePct: 100.0, detail: 'Chunked WY fwd 1.1e-6 · bwd 3.3e-6 · inplace decode 1.2e-6', proof: '40435bed5b1c050b282206cbebc8cc5597a62ef4801c526998fb8e6e9032c745' },
+      { title: 'M23R_M24R · Mind 1.2 3-Env Control Suite', group: 'Mind 1.2', groupKey: 'v12', hw: 'A100-40GB', metricA: '3-Seed Signed', metricB: 'Preregistered Protocol', scorePct: 95.0, detail: 'Pendulum, Reacher & Push-T baseline suite preceding v1.3', proof: 'd900abe68bd78baa541d1fde5faf0b926ec0686e1e9d65fa2361f9f981168207' },
+      { title: 'M06_M07 · Qwen2.5-1.5B GSM-Symbolic Adaptive Gate', group: 'Foundation', groupKey: 'v12', hw: 'A100-80GB', metricA: '38.7% Tokens Saved', metricB: 'vs Maj4 Sampling', scorePct: 80.0, detail: '1,200 train · 160 eval/split across GSM8K & GSM-Symbolic main/p1', proof: '9e958babfe13918ddbc3384506dbc63d662173f711c9ede9fe0ef793afae762f' }
+    ];
+    C.renderMasterLedger({
+      hostId: 'mndLedger', filterId: 'mndLedgerFilters', searchId: 'mndLedgerSearch', countId: 'mndLedgerCount', csvBtnId: 'mndCsvBtn',
+      csvName: 'ns3-mind-verified-ledger.csv', rows: ledgerRows,
+      filters: [{ id: 'all', label: 'All (12)' }, { id: 'm29', label: 'M29 Seq/LM' }, { id: 'm30', label: 'M30 World Models' }, { id: 'v12', label: 'v1.2 & Prior' }]
+    });
+
+    initReveal({ s01: () => matApi.reveal(), s02: () => stackApi.reveal(), s03: () => dumbApi.reveal(), s04: () => sigBars.reveal(), s10: () => closeBars.reveal() });
+    initScrollLoop(trajApi.onScroll);
+  })();
+  </script>
+</body>
+</html>

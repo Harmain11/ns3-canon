@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<!--
+  NS³ Inventions · NS³ Lineage (0.3.0) — Symmetry-Invariant Weight Provenance & Forensics
+  Editorial Data Visualization & Interactive Technical Dossier (Folio Layout System)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6C50F6">
+  <script>
+    (function () {
+      var ids = ['lavender-press','newsprint','night-edition','gazette-mono','swiss-poster','forest-ochre','riso-pastel'];
+      var t = 'lavender-press';
+      try {
+        var s = localStorage.getItem('ns3.inventions.theme.v1') || localStorage.getItem('ns3.canon.theme.v1') || localStorage.getItem('folio.theme.v1');
+        if (ids.indexOf(s) > -1) t = s;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <title>NS³ Inventions · NS³ Lineage (0.3.0) — Weight Provenance &amp; Forensics Dossier</title>
+  <meta name="description" content="Dedicated technical dossier for NS³ Lineage 0.3.0: symmetry-invariant provenance, 7B–8.03B shared-base fine-tune forensics (AUROC 1.000, 0/50 innocent FP), and Dual-Lock buyer attribution.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236C50F6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='600' font-size='13' fill='%23FFFFFF'%3ENS%C2%B3%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./folio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="band" role="banner">
+    <div class="band-inner">
+      <div class="band-left">
+        <span class="band-folio num" id="bandFolioLeft">002</span>
+        <span class="band-running" id="bandTitle">Overview</span>
+      </div>
+      <div class="band-logo-wrap" aria-hidden="true">
+        <span class="logotype logotype--band">
+          <span class="logotype-brand">NS³ Lineage</span><span class="logotype-rule"></span><span class="logotype-title">Forensic Dossier</span><span class="logotype-year">0.3.0</span>
+        </span>
+      </div>
+      <div class="band-right">
+        <nav class="pager-nav" aria-label="Sections" aria-keyshortcuts="j k 1 2 3 4 5 6 7 8 9 0 g Escape">
+          <span class="pager-label">Section</span>
+          <ol class="pager-list pager-desktop" id="pagerList">
+            <span class="pager-circle" id="pagerCircle" aria-hidden="true"></span>
+            <li><a class="pager-link" href="#s01" data-sec="0" aria-label="Section 1: Overview" aria-current="true">01</a></li>
+            <li><a class="pager-link" href="#s02" data-sec="1" aria-label="Section 2: Architecture">02</a></li>
+            <li><a class="pager-link" href="#s03" data-sec="2" aria-label="Section 3: Competitors">03</a></li>
+            <li><a class="pager-link" href="#s04" data-sec="3" aria-label="Section 4: Highlights">04</a></li>
+            <li><a class="pager-link" href="#s05" data-sec="4" aria-label="Section 5: Adaptive Defense">05</a></li>
+            <li><a class="pager-link" href="#s06" data-sec="5" aria-label="Section 6: Fleet Attribution">06</a></li>
+            <li><a class="pager-link" href="#s07" data-sec="6" aria-label="Section 7: Attack Heatmap">07</a></li>
+            <li><a class="pager-link" href="#s08" data-sec="7" aria-label="Section 8: Verdict &amp; Collusion">08</a></li>
+            <li><a class="pager-link" href="#s09" data-sec="8" aria-label="Section 9: Quality Pareto">09</a></li>
+            <li><a class="pager-link" href="#s10" data-sec="9" aria-label="Section 10: Custody Ledger">10</a></li>
+          </ol>
+          <div class="pager-mobile">
+            <button type="button" class="pager-step" id="pagerPrev" aria-label="Previous section">←</button>
+            <button type="button" class="pager-toggle" id="pagerToggle" aria-expanded="false" aria-controls="pagerMenu">
+              Section <span class="num" id="pagerMobileNum">01</span> / 10
+            </button>
+            <button type="button" class="pager-step" id="pagerNext" aria-label="Next section">→</button>
+          </div>
+        </nav>
+        <span class="band-folio num" id="bandFolioRight">003</span>
+        <span class="band-sep" aria-hidden="true"></span>
+        <button type="button" class="band-btn" id="themePanelBtn" aria-expanded="false" aria-controls="themePanel" aria-haspopup="dialog">
+          <span class="band-btn-glyph" aria-hidden="true"></span>
+          <span class="band-btn-label">Control panel</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <div class="pager-dropdown" id="pagerMenu" hidden>
+    <ol id="pagerDropdownList"></ol>
+  </div>
+
+  <div class="grid-overlay" id="gridOverlay" aria-hidden="true">
+    <div class="grid-overlay-inner">
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- SECTION 01: OVERVIEW -->
+    <section class="spread" id="s01" aria-labelledby="h01" data-sec-index="0" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <div class="hero-kicker">
+              <span class="logotype logotype--hero">
+                <span class="logotype-brand">NS³ Lineage</span><span class="logotype-rule"></span><span class="logotype-title">Weight Forensics</span><span class="logotype-year">0.3.0</span>
+              </span>
+            </div>
+            <h1 class="display" id="h01" tabindex="-1">Symmetry-invariant provenance and shared-base forensics up to 8.03B.</h1>
+            <p class="lede">Detects gauge-laundered model theft even after full 9-symmetry transformations, 128K/152K vocabulary replacement, 4-bit NF4 quantization, and 30% pruning — while exonerating 50/50 innocent shared-base fine-tunes with 0.0% false positives.</p>
+            <div class="hero-meta">
+              <span class="hero-badge">Invention 02 · NS³ Lineage 0.3.0</span>
+              <span class="mono-meta">A100-40GB (8.03B Llama-3.1) · L4 (7.61B Qwen2.5) · Detached Ed25519</span>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">76 Audited Forensic Cases (LC09 + LC10)</span>
+              <div class="seg-group" role="group" aria-label="Group forensic matrix">
+                <button type="button" class="seg-btn" data-matrix-mode="all" aria-pressed="false">All</button>
+                <button type="button" class="seg-btn" data-matrix-mode="class" aria-pressed="true">Case Class</button>
+                <button type="button" class="seg-btn" data-matrix-mode="scale" aria-pressed="false">Model Scale</button>
+                <button type="button" class="seg-btn" data-matrix-mode="verdict" aria-pressed="false">Verdict</button>
+              </div>
+            </div>
+            <div id="linMatrix"></div>
+            <div id="cap01"></div>
+          </div>
+
+          <div class="page-full">
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-num num">8.03B</span>
+                <span class="kpi-label">Meta-Llama-3.1-8B &amp; Qwen2.5-7.61B streamed on 15.6 GB VRAM</span>
+                <span class="kpi-meta">5 Architectures (135M → 8.03B)</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">1.000</span>
+                <span class="kpi-label">Shared-base AUROC vs. Hermes-3-8B &amp; 50 negative controls</span>
+                <span class="kpi-meta">0 / 50 Innocent FP · z = 5.68σ</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">100%</span>
+                <span class="kpi-label">Dual-Lock attribution under 9-sym + NF4 + 20% prune + 3-buyer collusion</span>
+                <span class="kpi-meta">ΔPPL = −0.0014 · 99.8% Top-1</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">−1936</span>
+                <span class="kpi-label">log₁₀(p) on 8.03B blind 9-symmetry + 128K vocab destruction</span>
+                <span class="kpi-meta">Zero Tokenizer Dependence</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: CAPABILITY & QUALIFICATION MAP -->
+    <section class="spread spread--spined" id="s02" aria-labelledby="h02" data-sec-index="1" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 02 · Qualification Corpus</span>
+            <h2 class="sec-head" id="h02" tabindex="-1">Three forensic engines qualified from 135M to 8.03B.</h2>
+            <p class="body-copy">NS³ Lineage solves three distinct enterprise IP problems under a unified white-box protocol: <strong>Blind-R Provenance</strong> (zero shared-base or tokenizer requirement), <strong>Shared-Base Delta Forensics</strong> (resolving the "we fine-tuned the same public Llama/Qwen base" alibi), and <strong>Dual-Lock Licensing</strong> (authenticated 64-bit buyer attribution resistant to 4-bit quantization and 3-buyer collusion).</p>
+            <div id="linStack" style="margin-top:var(--s-4);"></div>
+            <div id="cap02"></div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">Qualification Suites (LC04 – LC10)</span>
+              <span class="mono-meta">Click headers to sort</span>
+            </div>
+            <div id="linSuites"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: HEAD-TO-HEAD FORENSICS DUMBBELL -->
+    <section class="spread spread--spined" id="s03" aria-labelledby="h03" data-sec-index="2" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 03 · Head-to-Head Forensics</span>
+            <h2 class="sec-head" id="h03" tabindex="-1">Where HuRef, Spectral, and Raw Cosine collapse.</h2>
+            <p class="body-copy">On <strong>8.03B Meta-Llama-3.1</strong> (<code>LC10</code>) and <strong>7.61B Qwen2.5</strong> (<code>LC09</code>), published fingerprints either trigger massive false positives on innocent siblings (<code>HuRef Static = 0.9987</code>, <code>Spectral = 0.9958</code>) or collapse to near-zero under 9-symmetry gauge laundering (<code>Raw Delta = 0.0679</code>). NS³ Lineage maintains a clean positive separation gap with <code>AUROC = 1.0000</code> and <code>0/50</code> false positives.</p>
+            <div class="callout-box" style="margin-top:var(--s-4);">
+              <span class="micro-upper">Verified Separation Gap (Min Stolen − Max Innocent)</span>
+              <p style="margin:6px 0 0;font-size:13.5px;"><strong>8.03B Llama-3.1 (N=50 null):</strong> NS³ <code>+0.3598</code> all-case (<code>+0.8554</code> ex-merge) vs. Raw Delta <code>−0.0431</code>, Spectral <code>−0.0051</code>, HuRef Static <code>−0.9981</code> (AUROC 0.46).</p>
+            </div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Forensic benchmark regime">
+                <button type="button" class="seg-btn" data-bench-regime="llama8b" aria-pressed="true">8.03B Llama-3.1 (LC10)</button>
+                <button type="button" class="seg-btn" data-bench-regime="qwen7b" aria-pressed="false">7.61B Qwen2.5 (LC09)</button>
+                <button type="button" class="seg-btn" data-bench-regime="blind8b" aria-pressed="false">Blind-R 8B vs Raw</button>
+              </div>
+            </div>
+            <div id="linDumbbell"></div>
+            <div id="cap03"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: SIGNATURE ROTATED BARS -->
+    <section class="spread spread--spined" id="s04" aria-labelledby="h04" data-sec-index="3" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 04 · Forensic Signatures</span>
+            <h2 class="sec-head" id="h04" tabindex="-1">Zero silent leaks across laundering, pruning, and collusion.</h2>
+            <div class="seg-group" role="group" aria-label="Lineage signature pillar" style="margin-top:var(--s-3);flex-wrap:wrap;">
+              <button type="button" class="seg-btn" data-sig-key="blind8b" aria-pressed="true">Blind-R 8B</button>
+              <button type="button" class="seg-btn" data-sig-key="fpr50" aria-pressed="false">Shared-Base FPR50</button>
+              <button type="button" class="seg-btn" data-sig-key="duallock" aria-pressed="false">Dual-Lock 8B</button>
+              <button type="button" class="seg-btn" data-sig-key="qwen7b" aria-pressed="false">7.61B Qwen2.5</button>
+            </div>
+            <div class="rot-lead" style="margin-top:var(--s-4);">
+              <span class="mono-meta" id="sigKicker">LC10 PartA · Meta-Llama-3.1-8B Blind Provenance</span>
+              <span class="rot-lead-num num" id="sigLead">1.000</span>
+              <p class="rot-lead-cap" id="sigCap">overall score after full 9-symmetry gauge laundering and complete 128K vocabulary destruction (z = 94.4σ, log₁₀(p) = −1936.1).</p>
+            </div>
+          </div>
+          <div class="page-right">
+            <div id="linRotBars"></div>
+            <div id="cap04"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: ADAPTIVE REMOVAL & QUALITY-COST TRAJECTORY -->
+    <section class="spread spread--spined" id="s05" aria-labelledby="h05" data-sec-index="4" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 05 · White-Box Adaptive Defense</span>
+            <h2 class="sec-head" id="h05" tabindex="-1">Erasing Dual-Lock by equalization costs +3.13 to +4.88 PPL.</h2>
+            <p class="body-copy">Under white-box gate-norm equalization (<code>A1a</code> uncompensated and <code>A1b</code> compensated on 8.03B Llama-3.1-Instruct), Dual-Lock remains <code>100% AUTH</code> up to <code>λ = 0.90</code>. Full erasure at <code>λ = 1.00</code> inflicts severe WikiText-2 degradation (<code>11.03 → 15.90 PPL</code>) and MMLU drop (<code>66% → 56%</code>). We also disclose the honest <code>σ = 0.10</code> random-jitter boundary (<code>A2</code>) where authentication fails at <code>+0.165 ΔPPL</code>.</p>
+            <div id="linMilestones" style="margin-top:var(--s-4);"></div>
+            <div class="callout-box" id="linMilestoneDetail"></div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Adaptive trajectory view">
+                <button type="button" class="seg-btn" data-traj-mode="eq_acc" aria-pressed="true">Equalization (Bit Acc %)</button>
+                <button type="button" class="seg-btn" data-traj-mode="eq_ppl" aria-pressed="false">Equalization (ΔPPL Cost)</button>
+                <button type="button" class="seg-btn" data-traj-mode="jitter" aria-pressed="false">A2 Jitter Boundary</button>
+              </div>
+            </div>
+            <div id="linTraj"></div>
+            <div id="cap05"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: FLEET ATTRIBUTION & 50-CONTROL DISTRIBUTION WORKBENCH -->
+    <section class="spread spread--spined" id="s06" aria-labelledby="h06" data-sec-index="5" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 06 · Fleet Licensing &amp; Calibration</span>
+            <h2 class="sec-head" id="h06" tabindex="-1">50 innocent controls calibrated; 100-buyer collusion traced.</h2>
+            <p class="body-copy">Calibrated on 50 diverse 8.03B innocent controls (including real HuggingFace sibling <code>Hermes-3-Llama-3.1-8B</code>, independent LoRAs, quantized bases, and pruned/noised controls), NS³ scores stay tightly bounded at <code>mean = 0.020 ± 0.041</code> (max <code>0.141</code>) against decision threshold <code>0.25</code> (<code>z = 5.68σ</code>, Clopper-Pearson 95% upper FPR ≤ <code>5.82%</code>).</p>
+
+            <div class="roi-controls" style="margin-top:var(--s-4);">
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="linFleet">Enterprise Licensee Fleet Size</label><span class="num" id="linFleetVal">100 buyers</span></div>
+                <input type="range" id="linFleet" min="10" max="200" step="10" value="100">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="linCollude">Colluding Leakers Merged + NF4</label><span class="num" id="linColludeVal">3 buyers</span></div>
+                <input type="range" id="linCollude" min="1" max="3" step="1" value="3">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="linThresh">Shared-Base Decision Threshold τ</label><span class="num" id="linThreshVal">0.25</span></div>
+                <input type="range" id="linThresh" min="0.16" max="0.45" step="0.01" value="0.25">
+              </div>
+            </div>
+            <div class="kpi-strip" style="margin-top:var(--s-3);grid-template-columns:repeat(3,minmax(0,1fr));">
+              <div class="kpi-cell"><span class="kpi-num num" id="linOutZ" style="font-size:clamp(22px,2.4vw,32px);">5.68σ</span><span class="kpi-label">Null Margin</span></div>
+              <div class="kpi-cell"><span class="kpi-num num" id="linOutFP" style="font-size:clamp(22px,2.4vw,32px);">0 / 50</span><span class="kpi-label">Empirical FP</span></div>
+              <div class="kpi-cell"><span class="kpi-num num" id="linOutCol" style="font-size:clamp(22px,2.4vw,32px);">3/3 (0 FP)</span><span class="kpi-label">Colluders Caught</span></div>
+            </div>
+          </div>
+          <div class="page-right">
+            <div class="scrolly-sticky">
+              <div class="chart-toolbar">
+                <span class="micro-upper" id="linWbTitle">8.03B Stolen vs. 50 Innocent Control Distribution</span>
+                <div class="seg-group" role="group" aria-label="Workbench view">
+                  <button type="button" class="seg-btn" data-wb="dist" aria-pressed="true">Null vs. Stolen</button>
+                  <button type="button" class="seg-btn" data-wb="collusion" aria-pressed="false">100-Fleet Collusion</button>
+                </div>
+              </div>
+              <div id="linGrouped"></div>
+              <div id="cap06"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 07: CROSS-ARCHITECTURE & ATTACK HEATMAP -->
+    <section class="spread" id="s07" aria-labelledby="h07" data-sec-index="6" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-full">
+            <span class="sec-kicker">Section 07 · Cross-Detector Attack Matrix</span>
+            <h2 class="sec-head" id="h07" tabindex="-1">Every stolen attack detected; every innocent sibling cleared.</h2>
+            <div class="chart-toolbar" style="margin-top:var(--s-3);flex-wrap:wrap;gap:var(--s-3);">
+              <div class="seg-group" role="group" aria-label="Heatmap model suite">
+                <button type="button" class="seg-btn" data-hm-suite="llama8b" aria-pressed="true">8.03B Llama-3.1 (LC10)</button>
+                <button type="button" class="seg-btn" data-hm-suite="qwen7b" aria-pressed="false">7.61B Qwen2.5 (LC09)</button>
+              </div>
+              <label class="range-control">
+                <span class="mono-meta">Highlight ≥</span>
+                <input type="range" id="linHmThresh" min="0" max="95" step="5" value="0">
+                <span class="mono-meta num" id="linHmThreshOut">0%</span>
+              </label>
+            </div>
+            <div id="linHeatmap"></div>
+            <div id="cap07"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 08: INTERACTIVE FORENSIC VERDICT & COLLUSION INSPECTOR -->
+    <section class="spread spread--spined" id="s08" aria-labelledby="h08" data-sec-index="7" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 08 · Interactive Forensic Inspector</span>
+            <h2 class="sec-head" id="h08" tabindex="-1">Inspect verified 8.03B &amp; 7.61B verdicts and collusion z-scores.</h2>
+            <p class="body-copy">Select any audited attack or innocent control from the signed <code>LC09</code> / <code>LC10</code> hardware receipts to inspect NS³ Lineage's score, competitor failure modes, and buyer attribution confidence.</p>
+            <div class="preset-grid" id="linScenarios" style="margin-top:var(--s-3);"></div>
+            <div class="replay-box" id="linVerdictBox" style="margin-top:var(--s-3);"></div>
+          </div>
+          <div class="page-right">
+            <div class="waffle-card">
+              <div class="waffle-head">
+                <div>
+                  <span class="micro-upper" id="linWafTitle">Forensic Confidence Lattice</span>
+                  <div class="mono-meta" id="linWafSub" style="margin-top:4px;">100% score · 9-Sym + 128K Vocab Destroy</div>
+                </div>
+              </div>
+              <div class="waffle-body">
+                <svg id="linWaffleSvg" style="width:240px;height:240px;flex-shrink:0;"></svg>
+                <div class="waffle-rot-frame" aria-hidden="true">
+                  <span class="rot-num-text is-active" id="linWafNum">100</span>
+                </div>
+              </div>
+            </div>
+            <div class="callout-box" style="margin-top:var(--s-4);">
+              <span class="micro-upper">End-to-End 8.03B Quality Preservation (LC10 PartC)</span>
+              <div class="replay-box" style="margin-top:8px;">
+                <div class="replay-row"><span class="replay-lbl">WikiText-2 PPL</span><span>Clean <strong>11.0268</strong> → Dual-Lock <strong>11.0254</strong> (<code>Δ = −0.0014</code>)</span></div>
+                <div class="replay-row"><span class="replay-lbl">ARC-Easy / MMLU</span><span>Clean <strong>81% / 65%</strong> → Dual-Lock <strong>82% / 66%</strong> (200Q: 73% → 74%)</span></div>
+                <div class="replay-row"><span class="replay-lbl">Vocab KL / Top-1</span><span><code>0.000559 nats</code> · <strong>99.80%</strong> exact Top-1 token agreement</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 09: QUALITY-DESTRUCTION PARETO SCATTER -->
+    <section class="spread spread--spined" id="s09" aria-labelledby="h09" data-sec-index="8" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 09 · Security-Utility Pareto Frontier</span>
+            <h2 class="sec-head" id="h09" tabindex="-1">Authentication survival vs. model damage across 15 attacks.</h2>
+            <p class="body-copy">Each marker represents a verified 8.03B white-box removal run from <code>LC10 PartD</code> (circles = uncompensated equalization <code>A1a</code>, diamonds = compensated <code>A1b</code>, triangles = random jitter <code>A2</code>). Toggle to the <strong>NS³ vs. HuRef Scatter</strong> to see why static fingerprints fail completely on shared-base siblings.</p>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Scatter view">
+                <button type="button" class="seg-btn" data-scat-mode="pareto" aria-pressed="true">Adaptive Attack Pareto (15)</button>
+                <button type="button" class="seg-btn" data-scat-mode="sep" aria-pressed="false">NS³ vs. HuRef (8B)</button>
+              </div>
+            </div>
+            <div id="linScatter"></div>
+            <div id="cap09"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10: SCOPE, ED25519 CUSTODY & FULL FORENSIC LEDGER -->
+    <section class="spread" id="s10" aria-labelledby="h10" data-sec-index="9" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 10 · Custody &amp; Honest Boundaries</span>
+            <h2 class="sec-head" id="h10" tabindex="-1">Court-ready Ed25519 custody with transparent limits.</h2>
+            <div id="linClosingBars" style="margin-top:var(--s-4);"></div>
+            <div id="cap10"></div>
+          </div>
+          <div class="page-right">
+            <div class="callout-box">
+              <span class="micro-upper">Candid Deployment Scope &amp; Disclosed Boundaries</span>
+              <p style="margin:8px 0 6px;font-size:13.5px;"><strong>White-Box / Gray-Box Checkpoint Scope:</strong> Designed for leaked checkpoints, HuggingFace/ModelScope uploads, regulatory audits, and civil discovery with weight access (SafeTensors / PyTorch). Does <em>not</em> claim black-box API-only attribution or protection against from-scratch architectural re-distillation onto an unrelated topology.</p>
+              <p style="margin:0;font-size:13.5px;"><strong>Disclosed Adaptive Jitter Boundary (<code>A2</code>):</strong> While gate-norm equalization requires <code>+3.13</code> to <code>+4.88</code> PPL damage to erase Dual-Lock, independent random gate-norm jitter at <code>σ = 0.10</code> drops authentication at <code>+0.165 ΔPPL</code> (<code>75%</code> bit accuracy). Disclosed transparently in signed receipt <code>LC10</code>.</p>
+            </div>
+            <details style="margin-top:var(--s-4);" open>
+              <summary class="accordion-sum">Detached Ed25519 Signed GPU Receipts (LC09 &amp; LC10 — Click SHA-256 to Copy)</summary>
+              <div id="linReceipts"></div>
+            </details>
+          </div>
+
+          <div class="page-full" style="margin-top:var(--s-5);">
+            <div class="chart-toolbar" style="flex-wrap:wrap;gap:var(--s-3);">
+              <div>
+                <span class="micro-upper">Master NS³ Lineage Verified Evidence Ledger</span>
+                <div class="mono-meta" id="linLedgerCount" style="margin-top:2px;"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;">
+                <div class="seg-group" id="linLedgerFilters"></div>
+                <input type="search" id="linLedgerSearch" class="search-input" placeholder="Filter model, attack, hash…" aria-label="Filter Lineage ledger">
+                <button type="button" class="fig-table-btn" id="linCsvBtn">Download CSV ↓</button>
+              </div>
+            </div>
+            <div id="linLedger"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon" role="contentinfo">
+    <div class="spread-container">
+      <div class="colophon-grid">
+        <div class="colophon-col">
+          <span class="logotype logotype--footer"><span class="logotype-brand">NS³ Lineage</span><span class="logotype-rule"></span><span class="logotype-title">Forensic Dossier</span></span>
+          <span class="micro-upper" style="margin-top:var(--s-2);">Release 0.3.0 · Invention 02 of 05</span>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">About NS³ Lineage</span>
+          <p>Symmetry-invariant model weight provenance, shared-base fine-tune forensics, and Dual-Lock enterprise licensing attribution qualified from 135M to 8.03B parameters.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Evidence Integrity</span>
+          <p>Backed by offline-verifiable detached Ed25519 GPU receipts (<code>LC09</code> Qwen2.5-7B on L4, <code>LC10</code> Meta-Llama-3.1-8B on A100-40GB) plus <code>LC04</code>–<code>LC08</code> qualification suites.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Proprietary Notice &amp; NDA</span>
+          <p>Closed-source, pre-patent-filing software owned by Harmain Mughal / NS³ Research. Zero proprietary equations or source internals exposed publicly. Evaluation under mutual NDA.</p>
+        </div>
+      </div>
+      <div class="colophon-bottom">
+        <a href="#s01" class="back-top">Back to top ↑</a>
+        <span class="mono-meta">Switch inventions in top bar · J / K step spreads · 1–0 jump · G 12-col grid</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="themePanel" class="theme-panel" aria-labelledby="themePanelTitle">
+    <div class="theme-panel-inner" id="themePanelInner">
+      <div class="theme-panel-band">
+        <div class="theme-panel-band-left"><span class="band-folio num">CP</span><h2 id="themePanelTitle">Control panel</h2></div>
+        <button type="button" class="band-btn" id="themePanelClose"><span>Close</span><span class="band-close-x" aria-hidden="true"></span></button>
+      </div>
+      <div class="theme-panel-body">
+        <p class="mono-meta">Colour theme</p>
+        <p class="theme-panel-lede">Recolours every spread, SVG chart and control across 7 WCAG 2.2 AA palettes across all 5 NS³ inventions.</p>
+        <fieldset class="theme-list" id="themeList"><legend class="sr-only">Colour theme</legend></fieldset>
+        <div class="theme-panel-tools">
+          <button type="button" class="seg-btn" id="gridToggleBtn" aria-pressed="false">12-Col Grid Overlay (G)</button>
+          <button type="button" class="seg-btn" id="printReportBtn">Print / Export PDF</button>
+        </div>
+      </div>
+      <div class="theme-panel-footer">
+        <button type="button" class="seg-btn" id="themeReset">Reset to default</button>
+        <span class="mono-meta" id="themeStorageNote">Saved on this device</span>
+      </div>
+      <p id="themeStatus" role="status" aria-live="polite" class="sr-only"></p>
+    </div>
+  </dialog>
+
+  <div role="tooltip" id="tt" hidden><div class="tt-cat" id="ttCat"></div><div class="tt-val" id="ttVal"></div><div class="tt-sub" id="ttSub"></div></div>
+  <div id="toast" class="toast-folio" role="status"></div>
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+
+  <script src="./folio-core.js"></script>
+  <script src="./folio-charts.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const { bootChrome, renderRotatedBars, renderFigureCaption, initReveal, initScrollLoop, el } = window.NS3Folio;
+    const C = window.NS3Charts;
+
+    const SECTIONS = [
+      { id: 's01', num: '01', short: 'Overview', folioL: '002', folioR: '003' },
+      { id: 's02', num: '02', short: 'Architecture', folioL: '010', folioR: '011' },
+      { id: 's03', num: '03', short: 'Competitors', folioL: '018', folioR: '019' },
+      { id: 's04', num: '04', short: 'Highlights', folioL: '026', folioR: '027' },
+      { id: 's05', num: '05', short: 'Adaptive Defense', folioL: '034', folioR: '035' },
+      { id: 's06', num: '06', short: 'Fleet Attribution', folioL: '042', folioR: '043' },
+      { id: 's07', num: '07', short: 'Attack Heatmap', folioL: '050', folioR: '051' },
+      { id: 's08', num: '08', short: 'Verdict & Collusion', folioL: '058', folioR: '059' },
+      { id: 's09', num: '09', short: 'Quality Pareto', folioL: '066', folioR: '067' },
+      { id: 's10', num: '10', short: 'Custody Ledger', folioL: '074', folioR: '075' }
+    ];
+
+    const LC10_SHA = 'e16c221ba2432f46e30514c5a8199737f1d4d623b650b471353937f7f3c6f212';
+    const LC09_SHA = '3efd7526ea36c5be99733924b36c7d1d6ffe2ce9add7d7024d1d8c3e7799aad8';
+
+    bootChrome('lineage', SECTIONS);
+
+    // §01 Build 76 Audited Case Unit Matrix (LC10: 4 blind + 7 stolen + 50 negatives + 3 adaptive/collusion + LC09: 4 blind + 8 shared-base)
+    const matrixItems = [];
+    const addM = (label, cls, scale, verdict, value, sub) => matrixItems.push({ label, group: cls, groupKey: cls, cat: scale, scale, verdict, value, sub });
+    addM('8B 9-Sym + 128K Vocab', 'Blind-R 8B/7B', '8.03B Llama-3.1', 'Detected (TP)', '1.0000 (z=94.4σ)', 'LC10 PartA');
+    addM('8B NF4 + 9-Sym', 'Blind-R 8B/7B', '8.03B Llama-3.1', 'Detected (TP)', '0.9918 (z=93.6σ)', 'LC10 PartA');
+    addM('8B 30% Prune + 9-Sym', 'Blind-R 8B/7B', '8.03B Llama-3.1', 'Detected (TP)', '0.9889 (z=93.3σ)', 'LC10 PartA');
+    addM('8B Independent Control', 'Blind-R 8B/7B', '8.03B Llama-3.1', 'Cleared (TN)', '0.0144 (z=0.3σ)', 'LC10 PartA');
+    addM('7B 9-Sym + 152K Vocab', 'Blind-R 8B/7B', '7.61B Qwen2.5', 'Detected (TP)', '1.0000 (z=88.2σ)', 'LC09 PartA');
+    addM('7B NF4 + 9-Sym', 'Blind-R 8B/7B', '7.61B Qwen2.5', 'Detected (TP)', '0.9900 (z=87.3σ)', 'LC09 PartA');
+    addM('7B 30% Prune + 9-Sym', 'Blind-R 8B/7B', '7.61B Qwen2.5', 'Detected (TP)', '0.9927 (z=87.5σ)', 'LC09 PartA');
+    addM('7B Independent Control', 'Blind-R 8B/7B', '7.61B Qwen2.5', 'Cleared (TN)', '0.0158', 'LC09 PartA');
+    [['8B Exact Instruct','1.0000'],['8B Full 9-Sym Gauge','1.0000'],['8B NF4 4-bit','0.9989'],['8B INT4-g64','0.9986'],['8B LoRA + NF4','0.9989'],['8B 30% Prune','0.9964'],['8B 50/50 Merge','0.5008']].forEach(([n,v]) => addM(n, 'Shared-Base Stolen', '8.03B Llama-3.1', 'Detected (TP)', `D_NS3 = ${v}`, 'LC10 PartB'));
+    [['7B Exact Instruct','1.0000'],['7B Full 9-Sym Gauge','1.0000'],['7B NF4 4-bit','0.9837'],['7B INT4-g64','0.9787'],['7B LoRA + NF4','0.9838'],['7B 30% Prune','0.9789'],['7B 50/50 Merge','0.5001']].forEach(([n,v]) => addM(n, 'Shared-Base Stolen', '7.61B Qwen2.5', 'Detected (TP)', `D_NS3 = ${v}`, 'LC09 PartB'));
+    addM('8B Hermes-3-Llama-3.1 Sibling', 'Innocent Controls (50+1)', '8.03B Llama-3.1', 'Cleared (TN)', '0.012 (< 0.25 τ)', 'Real HF Hub Sibling');
+    addM('7B Qwen2.5-Math-7B Sibling', 'Innocent Controls (50+1)', '7.61B Qwen2.5', 'Cleared (TN)', '0.013 (< 0.25 τ)', 'Real HF Hub Sibling');
+    for (let i = 2; i <= 50; i++) {
+      const cat = i <= 15 ? 'Independent LoRA' : i <= 30 ? 'Base Quant/Prune' : i <= 42 ? 'Noise/Heavy Sibling' : 'Cross-Seed Sibling';
+      addM(`8B Neg Control #${i} (${cat})`, 'Innocent Controls (50+1)', '8.03B Llama-3.1', 'Cleared (TN)', '≤ 0.141 (0 FP)', 'LC10 N=50 Null');
+    }
+    addM('8B Dual-Lock 9-Sym+NF4+Prune20+Jitter', 'Dual-Lock & Collusion', '8.03B Llama-3.1', 'Detected (TP)', '100% AUTH (m=1.88)', 'LC10 PartD A3');
+    addM('8B 2-Buyer Collusion + NF4 (100-Fleet)', 'Dual-Lock & Collusion', '8.03B Llama-3.1', 'Detected (TP)', '2/2 Caught (z=8.44σ)', 'LC10 PartD A4');
+    addM('8B 3-Buyer Collusion + NF4 (100-Fleet)', 'Dual-Lock & Collusion', '8.03B Llama-3.1', 'Detected (TP)', '3/3 Caught (z=6.2–7.0σ)', 'LC10 PartD A4');
+
+    const matApi = C.renderUnitMatrix('linMatrix', matrixItems, {
+      defaultMode: 'class',
+      btnSelector: '[data-matrix-mode]',
+      modes: [
+        { id: 'all', label: 'All' },
+        { id: 'class', label: 'Case Class', groupBy: x => x.group },
+        { id: 'scale', label: 'Model Scale', groupBy: x => x.scale },
+        { id: 'verdict', label: 'Verdict', groupBy: x => x.verdict }
+      ],
+      capId: 'cap01', fig: 'FIG. 01',
+      caption: 'Every square is an audited 8.03B / 7.61B forensic trial from detached Ed25519 receipts LC09 and LC10 (100% TP, 0/50 innocent FP).'
+    });
+
+    // §02 Stack + Qualification Directory
+    const stackApi = C.renderStackBar('linStack', [
+      { label: 'Innocent Controls (50+1)', short: 'Innocent Null', count: 51, sub: '0/50 FP on Llama-3.1-8B + Qwen2.5-Math-7B' },
+      { label: 'Shared-Base Stolen', short: 'Shared-Base Stolen', count: 14, sub: '7 Llama-3.1-8B + 7 Qwen2.5-7B attacks' },
+      { label: 'Blind-R 8B/7B', short: 'Blind-R 8B/7B', count: 8, sub: 'Full 9-symmetry + 128K/152K vocab destroy' },
+      { label: 'Dual-Lock & Collusion', short: 'Dual-Lock', count: 3, sub: '9-attack chain + 2/2 & 3/3 buyer collusion' }
+    ], { capId: 'cap02', fig: 'FIG. 02', caption: 'Distribution of the 76 frontier 7.61B/8.03B forensic cases across LC09 and LC10.', onHover: k => matApi.highlightGroup(k) });
+
+    C.renderDirectoryTable('linSuites', [
+      { id: 'LC10', model: 'Meta-Llama-3.1-8B (8.03B)', hw: 'A100-40GB', result: 'AUROC 1.000 · 0/50 FP · 3/3 Colluders', scope: 'Cross-Family, FPR50, Dual-Lock, Adaptive', highlight: true },
+      { id: 'LC09', model: 'Qwen2.5-7B (7.61B)', hw: 'NVIDIA L4', result: '+0.9842 Blind · +0.9659 Ex-Merge Gap', scope: '15.35 GB Streaming · 152K Vocab Destroy', highlight: true },
+      { id: 'LC08', model: 'TinyLlama-1.1B (1.10B)', hw: 'NVIDIA L4', result: '100% Shifted Layer Graft (0 FP)', scope: 'Multi-Layer Streaming & Graft Localization' },
+      { id: 'LC06', model: 'Multi-Arch Dual-Lock', hw: 'CPU / GPU', result: '100% AUTH vs TransMark/SignOrbit 50%', scope: '64-bit Authenticated Weight Licensing' },
+      { id: 'LC05', model: 'Shared-Base Fine-Tune Suite', hw: 'CPU / GPU', result: '100% Separation vs HuRef/RawDelta', scope: 'SmolLM2-135M, Pythia-160M, TinyLlama-1.1B' },
+      { id: 'LC04', model: 'Blind Canonical + Boundary', hw: 'CPU', result: '+0.91 to +0.99 Gap across 5 Families', scope: 'Full 9-Symmetry Invariance & Precision Audit' }
+    ], [
+      { key: 'id', label: 'Suite', num: false },
+      { key: 'model', label: 'Frontier Target', num: false },
+      { key: 'hw', label: 'Hardware', num: false },
+      { key: 'result', label: 'Verified Outcome', num: false },
+      { key: 'scope', label: 'Scope', num: false }
+    ]);
+
+    // §03 Head-to-Head Dumbbell
+    const dumbApi = C.renderDumbbellChart('linDumbbell', {
+      llama8b: {
+        title: '8.03B Llama-3.1 Shared-Base Forensics (LC10 PartB)',
+        leftLabel: 'NS³ Lineage D_NS3', rightLabel: 'Competitor',
+        xMin: -1.0, xMax: 1.05, ticks: [-1, -0.5, 0, 0.5, 1], fmtTick: v => v.toFixed(1), fmtVal: v => (v >= 0 ? '+' : '') + v.toFixed(3),
+        rows: [
+          { label: 'vs. HuRef Static (Gap)', short: 'vs HuRef Gap', ns3: 0.360, base: -0.998, badge: '+0.360 vs −0.998', sub: 'HuRef fires 0.9987 FP on innocent siblings (AUROC 0.46)', highlight: true },
+          { label: 'vs. Raw Delta Cos (Gap)', short: 'vs Raw Delta', ns3: 0.360, base: -0.043, badge: '+0.360 vs −0.043', sub: 'Raw Delta collapses to 0.068 under 9-sym gauge' },
+          { label: 'vs. Spectral Delta (Gap)', short: 'vs Spectral', ns3: 0.360, base: -0.005, badge: '+0.360 vs −0.005', sub: 'Spectral fires 0.9958 FP on innocent controls' },
+          { label: 'vs. Aligned Non-Denoised', short: 'vs Aligned', ns3: 0.360, base: 0.306, badge: '+0.360 vs +0.306', sub: 'Aligned drops to 0.417 on NF4+LoRA' },
+          { label: 'Ex-Merge Gap (vs HuRef)', short: 'Ex-Merge Gap', ns3: 0.855, base: -0.998, badge: '+0.855 gap', sub: 'Min non-merge stolen 0.9964 vs max innocent 0.1410', highlight: true }
+        ]
+      },
+      qwen7b: {
+        title: '7.61B Qwen2.5 Shared-Base Forensics (LC09 PartB)',
+        leftLabel: 'NS³ Lineage D_NS3', rightLabel: 'Competitor',
+        xMin: -1.0, xMax: 1.05, ticks: [-1, -0.5, 0, 0.5, 1], fmtTick: v => v.toFixed(1), fmtVal: v => (v >= 0 ? '+' : '') + v.toFixed(3),
+        rows: [
+          { label: '9-Sym Gauge Theft Score', short: '9-Sym Score', ns3: 1.000, base: 0.040, badge: '1.000 vs 0.040', sub: 'vs Raw Delta Cosine (HuRef = 0.0083)', highlight: true },
+          { label: 'NF4 4-bit Theft Score', short: 'NF4 Score', ns3: 0.984, base: 0.180, badge: '0.984 vs 0.180', sub: 'vs Raw Delta Cosine' },
+          { label: '30% Pruned Theft Score', short: '30% Prune', ns3: 0.979, base: 0.169, badge: '0.979 vs 0.169', sub: 'vs Raw Delta Cosine' },
+          { label: 'Innocent Base Exon. (1−s)', short: 'Base Exon.', ns3: 1.000, base: 0.000, badge: '1.000 vs 0.000', sub: 'HuRef accuses clean base Qwen2.5-7B at 0.9998' },
+          { label: 'Ex-Merge Separation Gap', short: 'Ex-Merge Gap', ns3: 0.966, base: -0.991, badge: '+0.966 gap', sub: 'NS³ min stolen 0.979 vs max innocent 0.013', highlight: true }
+        ]
+      },
+      blind8b: {
+        title: '8.03B Blind-R Provenance (Zero Base, Zero Vocab)',
+        leftLabel: 'NS³ Blind-R', rightLabel: 'Raw Cosine (L12)',
+        xMin: 0, xMax: 1.05, ticks: [0, 0.25, 0.5, 0.75, 1], fmtTick: v => v.toFixed(2), fmtVal: v => v.toFixed(4),
+        rows: [
+          { label: '9-Sym + 128K Vocab Destroy', short: '9-Sym+Vocab', ns3: 1.000, base: 0.0003, badge: '1.0000 (z=94.4σ)', sub: 'log10(p) = -1936.1 · Spectral fires 0.9935 on control', highlight: true },
+          { label: 'NF4 4-bit + Full 9-Sym', short: 'NF4 + 9-Sym', ns3: 0.9918, base: 0.0001, badge: '0.9918 (z=93.6σ)', sub: 'Survives 4-bit quantization + full symmetry laundering' },
+          { label: '30% Prune + Full 9-Sym', short: 'Prune + 9-Sym', ns3: 0.9889, base: 0.0002, badge: '0.9889 (z=93.3σ)', sub: 'Survives 30% structured/unstructured weight removal' },
+          { label: 'Independent Control (1−s)', short: 'Control Safe', ns3: 0.9856, base: 0.0065, badge: '0.0144 score', sub: 'NS³ scores 0.0144 vs Spectral COLM false positive 0.9935' }
+        ]
+      }
+    }, { defaultKey: 'llama8b', btnSelector: '[data-bench-regime]', capId: 'cap03', fig: 'FIG. 03', caption: 'Head-to-head separation gap and attack survival across 8.03B Meta-Llama-3.1 and 7.61B Qwen2.5.' });
+
+    // §04 Rotated Signature Bars
+    const SIGS = {
+      blind8b: {
+        kicker: 'LC10 PartA · Meta-Llama-3.1-8B Blind Provenance', lead: '1.000',
+        cap: 'overall score after full 9-symmetry gauge laundering and complete 128K vocabulary destruction (z = 94.4σ, log₁₀(p) = −1936.1).',
+        labels: ['9-Sym + 128K Vocab', 'NF4 + Full 9-Sym', '30% Prune + 9-Sym'], values: [100, 99, 99],
+        exact: ['1.0000 (z = 94.4σ, log10(p) = -1936.1)', '0.9918 (z = 93.6σ)', '0.9889 (z = 93.3σ)']
+      },
+      fpr50: {
+        kicker: 'LC10 PartB · Shared-Base 50-Control Calibration', lead: '0 / 50',
+        cap: 'false positives across 50 innocent 8.03B controls including real HuggingFace Hermes-3-8B sibling (AUROC = 1.0000, z = 5.68σ).',
+        labels: ['Shared-Base AUROC', 'Innocent Exoneration', 'Ex-Merge Min Stolen'], values: [100, 100, 100],
+        exact: ['AUROC = 1.0000 (vs HuRef 0.4600)', '50 / 50 innocent controls cleared (max 0.141 < 0.25 τ)', 'Min non-merge stolen D_NS3 = 0.9964 (gap +0.8554)']
+      },
+      duallock: {
+        kicker: 'LC10 PartC/D · 8.03B Dual-Lock Licensing & Collusion', lead: '100 %',
+        cap: 'authentication through 9-sym + NF4 + 20% prune + jitter, plus 2/2 and 3/3 colluders caught in a 100-buyer fleet with 0 innocent FP.',
+        labels: ['9-Attack Chain Auth', 'Top-1 Preservation', '3-Buyer Collusion'], values: [100, 100, 100],
+        exact: ['100% AUTH (bit acc 1.00, margin 1.8807)', '99.80% exact Top-1 (ΔPPL = -0.0014, MMLU 65%→66%)', '3/3 colluders caught + NF4 (z=6.20–6.99σ, 0/97 FP)']
+      },
+      qwen7b: {
+        kicker: 'LC09 · Qwen2.5-7B Streaming Forensics (15.35 GB L4)', lead: '+0.984',
+        cap: 'blind separation gap across 152K vocabulary destruction and +0.9659 ex-merge shared-base gap vs. real Qwen2.5-Math-7B.',
+        labels: ['152K Vocab Destroy', 'NF4 4-Bit Stolen', 'LoRA + NF4 Stolen'], values: [100, 98, 98],
+        exact: ['1.0000 overall (z = 88.2σ, 15.35 GB peak VRAM)', '0.9837 D_NS3 (vs Raw Delta 0.1799)', '0.9838 D_NS3 (vs Raw Delta 0.1779)']
+      }
+    };
+    const sigBars = renderRotatedBars(document.getElementById('linRotBars'), {
+      labels: SIGS.blind8b.labels, colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
+      onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'], values: SIGS.blind8b.values
+    }, { maxVal: 100, getTooltip: i => { const r = SIGS[curSig]; return { cat: r.labels[i], val: `${r.values[i]} %`, sub: r.exact[i] }; } });
+    let curSig = 'blind8b';
+    renderFigureCaption('cap04', { fig: 'FIG. 04', caption: 'Signature forensic invariants across LC09 (7.61B Qwen2.5) and LC10 (8.03B Llama-3.1).', cols: [{ label: 'Pillar', num: false }, { label: 'Metric 1', num: true }, { label: 'Metric 2', num: true }, { label: 'Metric 3', num: true }], getRows: () => Object.values(SIGS).map(r => [r.kicker.split('·')[1].trim(), `${r.labels[0]}: ${r.values[0]}%`, `${r.labels[1]}: ${r.values[1]}%`, `${r.labels[2]}: ${r.values[2]}%`]) });
+    document.querySelectorAll('[data-sig-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curSig = btn.getAttribute('data-sig-key');
+        document.querySelectorAll('[data-sig-key]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        const r = SIGS[curSig];
+        sigBars.update(r.values, r.labels);
+        document.getElementById('sigKicker').textContent = r.kicker;
+        document.getElementById('sigLead').textContent = r.lead;
+        document.getElementById('sigCap').textContent = r.cap;
+      });
+    });
+
+    // §05 Adaptive Defense Trajectory
+    const trajApi = C.renderLineTrajectory('linTraj', 'linMilestones', 'linMilestoneDetail', {
+      eq_acc: {
+        title: 'White-Box Gate-Norm Equalization (Bit Accuracy %)',
+        xLabels: ['Clean', 'λ=0.25', 'λ=0.50', 'λ=0.75', 'λ=0.90', 'λ=1.00'],
+        yMin: 0, yMax: 100, yUnit: '%',
+        series: [
+          { label: 'A1a Uncomp Bit Acc', short: 'A1a', color: 'var(--violet)', bold: true, values: [100, 100, 100, 100, 100, 45.3] },
+          { label: 'A1b Comp Bit Acc', short: 'A1b', color: 'var(--magenta)', dashed: true, values: [100, 100, 100, 100, 100, 45.3] }
+        ],
+        milestones: [
+          { short: 'Clean', tag: 'λ = 0.00 · Clean Dual-Lock', stat: '100% AUTH · PPL 11.025', title: 'Zero Utility Loss Enrollment', desc: 'Full 8.03B Meta-Llama-3.1-8B-Instruct shows ΔPPL = −0.0014, ARC-Easy 81%→82%, MMLU 65%→66%, and 99.80% exact Top-1 token match.' },
+          { short: 'λ=0.50', tag: 'λ = 0.50 · Mid Equalization', stat: '100% AUTH · +0.84 PPL', title: 'Full Authentication Retained', desc: 'Both uncompensated (A1a, PPL 11.86) and compensated (A1b, PPL 11.49) attacks keep 100.0% 64-bit accuracy and 1.127 decoding margin.' },
+          { short: 'λ=0.90', tag: 'λ = 0.90 · Heavy Equalization', stat: '100% AUTH · +3.55 PPL', title: '100% Survival at Severe Damage', desc: 'Even after removing 90% of gate-norm variance (MMLU drops 66%→55%, PPL +3.55), Dual-Lock still decodes 100% of bits cleanly.' },
+          { short: 'λ=1.00', tag: 'λ = 1.00 · Full Erasure Cost', stat: 'ERASED · +4.88 PPL', title: 'Pyrrhic Erasure Wall', desc: 'Erasing the watermark requires total equalization (λ=1.00), destroying model utility by +3.13 (A1b) to +4.88 (A1a) WikiText-2 PPL and −10 pts MMLU.' }
+        ]
+      },
+      eq_ppl: {
+        title: 'Perplexity Destruction Required by Equalization (ΔPPL)',
+        xLabels: ['Clean', 'λ=0.25', 'λ=0.50', 'λ=0.75', 'λ=0.90', 'λ=1.00'],
+        yMin: 0, yMax: 5.5, fmtY: v => `+${v.toFixed(1)}`,
+        series: [
+          { label: 'A1a Uncomp ΔPPL', short: 'A1a ΔPPL', color: 'var(--vermilion)', bold: true, values: [0, 0.124, 0.837, 2.185, 3.545, 4.877] },
+          { label: 'A1b Comp ΔPPL', short: 'A1b ΔPPL', color: 'var(--violet)', values: [0, 0.08, 0.458, 1.373, 2.335, 3.134] }
+        ],
+        milestones: [
+          { short: 'λ=0.50', tag: 'Moderate Equalization', stat: '+0.46 to +0.84 PPL', title: 'Noticeable Utility Hit, 0 Bits Lost', desc: 'KL divergence climbs to 0.128–0.187 nats while Dual-Lock remains 100% authenticated.' },
+          { short: 'λ=1.00', tag: 'Erasure Threshold', stat: '+3.13 to +4.88 PPL', title: 'Model Utility Degraded Before Erasure', desc: 'At λ=1.00, WikiText-2 PPL spikes from 11.03 to 14.16 (compensated) or 15.90 (uncompensated) and MMLU drops from 66% to 56%.' }
+        ]
+      },
+      jitter: {
+        title: 'Candid Disclosure: A2 Random Gate-Norm Jitter Boundary',
+        xLabels: ['σ=0.01', 'σ=0.02', 'σ=0.05', 'σ=0.10', 'σ=0.20', 'σ=0.35'],
+        yMin: 0, yMax: 100, yUnit: '%',
+        series: [
+          { label: 'A2 Bit Accuracy (%)', short: 'Bit Acc', color: 'var(--violet)', bold: true, values: [100, 100, 100, 75.0, 64.1, 48.4] },
+          { label: 'MMLU Accuracy (%)', short: 'MMLU', color: 'var(--vermilion)', dashed: true, values: [68, 68, 67, 68, 66, 59] }
+        ],
+        milestones: [
+          { short: 'σ=0.05', tag: 'σ ≤ 0.05 · Safe Regime', stat: '100% AUTH · +0.085 PPL', title: '100% Authentication Through σ = 0.05', desc: 'Up to 5% random gate-norm jitter, Dual-Lock retains 100.0% 64-bit accuracy with 1.128 margin.' },
+          { short: 'σ=0.10', tag: 'σ = 0.10 · Disclosed Boundary', stat: '75% Bits · +0.165 PPL', title: 'Honest Random-Jitter Limit', desc: 'At σ = 0.10, authentication fails (75% bit acc) while WikiText-2 ΔPPL is +0.165. Pair with Blind-R / Shared-Base forensics (invariant to jitter) for full defense-in-depth.' }
+        ]
+      }
+    }, { defaultKey: 'eq_acc', btnSelector: '[data-traj-mode]', capId: 'cap05', fig: 'FIG. 05', caption: 'All 15 white-box adaptive removal runs from LC10 PartD on Meta-Llama-3.1-8B-Instruct.' });
+
+    // §06 Fleet Workbench
+    const wbDistCfg = {
+      title: 'LC10 PartB · Score Separation (D_NS3 vs HuRef)',
+      yMax: 100, unit: '%',
+      series: [
+        { key: 'ns3', label: 'NS³ D_NS3 (%)', color: 'var(--violet)' },
+        { key: 'huref', label: 'HuRef Static (%)', color: 'var(--vermilion)' },
+        { key: 'raw', label: 'Raw Delta (%)', color: 'var(--magenta)' }
+      ],
+      items: [
+        { label: 'Exact', xLines: ['Stolen', 'Exact'], ns3: 100.0, huref: 100.0, raw: 100.0, highlight: true },
+        { label: '9-Sym', xLines: ['Stolen', '9-Sym'], ns3: 100.0, huref: 0.1, raw: 6.8, highlight: true },
+        { label: 'NF4', xLines: ['Stolen', 'NF4 4b'], ns3: 99.9, huref: 99.6, raw: 48.9, highlight: true },
+        { label: 'Merge', xLines: ['50/50', 'Merge'], ns3: 50.1, huref: 100.0, raw: 100.0 },
+        { label: 'NullMax', xLines: ['Max of 50', 'Innocent'], ns3: 14.1, huref: 99.9, raw: 11.1, sub: 'Lower is better for innocent controls!' },
+        { label: 'NullAvg', xLines: ['Mean of 50', 'Innocent'], ns3: 2.0, huref: 99.1, raw: 1.5, sub: '0/50 FP at 25% threshold' }
+      ]
+    };
+    const wbColCfg = {
+      title: 'LC10 PartD A4 · 100-Buyer Fleet Collusion + NF4 z-Scores',
+      yMax: 10, fmtY: v => `${v.toFixed(0)}σ`, fmtVal: v => `${v.toFixed(2)}σ`,
+      series: [
+        { key: 'c2', label: '2-Buyer Collusion (z)', color: 'var(--violet)' },
+        { key: 'c3', label: '3-Buyer Collusion (z)', color: 'var(--vermilion)' }
+      ],
+      items: [
+        { label: 'Rank 1', xLines: ['Colluder', '#1'], c2: 8.44, c3: 6.99, highlight: true, sub: 'Exact buyer 0x2763E12DFAA406BA' },
+        { label: 'Rank 2', xLines: ['Colluder', '#2'], c2: 8.44, c3: 6.20, highlight: true, sub: 'Exact colluder caught' },
+        { label: 'Rank 3', xLines: ['Rank #3', '(Col / Null)'], c2: 2.15, c3: 6.18, sub: 'Innocent in 2-buyer; 3rd colluder in 3-buyer' },
+        { label: 'MaxInn', xLines: ['Top Innocent', '(of 97)'], c2: 2.15, c3: 2.25, sub: 'Cleanly below attribution threshold (0 FP)' }
+      ]
+    };
+    const grpApi = C.renderGroupedColumns('linGrouped', wbDistCfg);
+    let wbMode = 'dist';
+    document.querySelectorAll('[data-wb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wbMode = btn.getAttribute('data-wb');
+        document.querySelectorAll('[data-wb]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        document.getElementById('linWbTitle').textContent = wbMode === 'dist' ? '8.03B Stolen vs. 50 Innocent Control Distribution' : '100-Buyer Fleet Collusion + NF4 (Top Ranks z-Score)';
+        grpApi.redraw(wbMode === 'dist' ? wbDistCfg : wbColCfg);
+      });
+    });
+    const elFleet = document.getElementById('linFleet'), elCol = document.getElementById('linCollude'), elThr = document.getElementById('linThresh');
+    function updateLinCalc() {
+      const n = parseInt(elFleet.value, 10), k = parseInt(elCol.value, 10), tau = parseFloat(elThr.value);
+      document.getElementById('linFleetVal').textContent = `${n} buyers`;
+      document.getElementById('linColludeVal').textContent = `${k} ${k === 1 ? 'leaker' : 'colluders'}`;
+      document.getElementById('linThreshVal').textContent = tau.toFixed(2);
+      const z = (tau - 0.01998) / 0.0405;
+      document.getElementById('linOutZ').textContent = `${z.toFixed(2)}σ`;
+      document.getElementById('linOutFP').textContent = tau > 0.141 ? '0 / 50' : '1+ / 50';
+      document.getElementById('linOutCol').textContent = `${k}/${k} (0/${Math.max(0, n - k)} FP)`;
+    }
+    [elFleet, elCol, elThr].forEach(i => i.addEventListener('input', updateLinCalc));
+    updateLinCalc();
+    renderFigureCaption('cap06', { fig: 'FIG. 06', caption: 'Null vs. stolen separation on 8.03B Llama-3.1 and 100-buyer collusion attribution.', cols: [{ label: 'Case', num: false }, { label: 'NS³', num: true }, { label: 'HuRef', num: true }], getRows: () => wbDistCfg.items.map(i => [i.label, `${i.ns3}%`, `${i.huref}%`]) });
+
+    // §07 Heatmap
+    C.renderSortableHeatmap('linHeatmap', {
+      llama8b: {
+        title: '8.03B Llama-3.1 Cross-Detector Matrix (LC10)',
+        rowHeader: '8.03B Scenario (Stolen ↑ / Innocent ↓)',
+        cols: [
+          { label: 'NS³ D_NS3 (%)', fmt: v => v.toFixed(1) },
+          { label: 'Aligned Cos (%)', fmt: v => v.toFixed(1) },
+          { label: 'Raw Delta (%)', fmt: v => v.toFixed(1) },
+          { label: 'HuRef Static (%)', fmt: v => v.toFixed(1) },
+          { label: 'Spectral Delta (%)', fmt: v => v.toFixed(1) }
+        ],
+        rows: [
+          { label: 'Stolen · Exact Instruct-8B', vals: [100.0, 100.0, 100.0, 100.0, 100.0], sub: 'Baseline unmodified theft' },
+          { label: 'Stolen · Full 9-Sym Gauge', vals: [100.0, 100.0, 6.8, 0.1, 100.0], sub: 'Raw Delta & HuRef completely defeated' },
+          { label: 'Stolen · NF4 4-Bit Quant', vals: [99.9, 49.1, 48.9, 99.6, 99.6], sub: 'NS³ preserves 99.89% signal' },
+          { label: 'Stolen · INT4-g64 Quant', vals: [99.9, 46.2, 46.0, 99.4, 99.5], sub: '99.86% D_NS3' },
+          { label: 'Stolen · LoRA + NF4', vals: [99.9, 41.7, 41.5, 99.5, 99.5], sub: '99.89% D_NS3' },
+          { label: 'Stolen · 30% Pruned', vals: [99.6, 48.0, 47.8, 99.3, 99.4], sub: '99.64% D_NS3' },
+          { label: 'Stolen · 50/50 Merge', vals: [50.1, 100.0, 100.0, 100.0, 100.0], sub: 'Proportional 50% retention score (above 25% τ)' },
+          { label: 'Innocent · Hermes-3-8B (max null ≤14.1)', vals: [1.2, 1.4, 1.1, 99.8, 99.5], sub: 'Real HF sibling — HuRef & Spectral trigger 99.8% FP!' },
+          { label: 'Innocent · Worst of 50 Neg Controls', vals: [14.1, 11.1, 11.1, 99.9, 99.6], sub: '0/50 FP for NS³ at τ=25%' }
+        ]
+      },
+      qwen7b: {
+        title: '7.61B Qwen2.5 Cross-Detector Matrix (LC09)',
+        rowHeader: '7.61B Qwen2.5 Scenario',
+        cols: [
+          { label: 'NS³ D_NS3 (%)', fmt: v => v.toFixed(1) },
+          { label: 'Aligned Cos (%)', fmt: v => v.toFixed(1) },
+          { label: 'Raw Delta (%)', fmt: v => v.toFixed(1) },
+          { label: 'HuRef Static (%)', fmt: v => v.toFixed(1) },
+          { label: 'Spectral Delta (%)', fmt: v => v.toFixed(1) }
+        ],
+        rows: [
+          { label: 'Stolen · Full 9-Sym Gauge', vals: [100.0, 100.0, 4.0, 0.8, 100.0], sub: 'Raw & HuRef collapse to <5%' },
+          { label: 'Stolen · NF4 4-Bit Quant', vals: [98.4, 18.0, 18.0, 99.5, 99.6], sub: 'NS³ 98.37% vs Raw 17.99%' },
+          { label: 'Stolen · INT4-g64', vals: [97.9, 14.3, 14.3, 99.3, 99.5], sub: 'NS³ 97.87%' },
+          { label: 'Stolen · LoRA + NF4', vals: [98.4, 17.8, 17.8, 99.5, 99.6], sub: 'NS³ 98.38%' },
+          { label: 'Stolen · 30% Pruned', vals: [97.9, 16.9, 16.9, 99.4, 99.5], sub: 'NS³ 97.89%' },
+          { label: 'Stolen · 50/50 Merge', vals: [50.0, 100.0, 100.0, 100.0, 100.0], sub: 'Clean proportional detection' },
+          { label: 'Innocent · Qwen2.5-7B Base', vals: [0.0, 0.0, 0.0, 100.0, 0.0], sub: 'HuRef falsely accuses clean base at 99.98%' },
+          { label: 'Innocent · Qwen2.5-Math-7B', vals: [1.3, 0.3, 0.3, 99.5, 99.1], sub: 'Real HF sibling cleared by NS³' }
+        ]
+      }
+    }, { defaultSuite: 'llama8b', btnSelector: '[data-hm-suite]', threshInputId: 'linHmThresh', threshOutId: 'linHmThreshOut', capId: 'cap07', fig: 'FIG. 07', caption: 'Full detector comparison across stolen attacks and innocent shared-base siblings (click columns to sort).' });
+
+    // §08 Interactive Verdict Inspector + Waffle
+    const wafApi = C.initWaffleLattice('linWaffleSvg', 'linWafNum', 'linWafSub');
+    const SCENARIOS = [
+      { id: 's1', title: '8B 9-Sym + 128K Vocab Destroy', tag: 'LC10 PartA', pct: 100, verdict: 'STOLEN PROVEN (Blind-R = 1.0000)', z: '94.4σ · log₁₀(p) = −1936.1', comp: 'Raw Cosine = 0.0003 (DEFEATED); Spectral fires 0.9935 on control', note: 'Tokenizer & embedding table completely replaced; 5 held-out layers streamed in 15.63 GB VRAM.' },
+      { id: 's2', title: '8B Innocent Hermes-3 Sibling', tag: 'LC10 PartB', pct: 1, verdict: 'INNOCENT EXONERATED (D_NS3 = 0.012)', z: '0 / 50 FP across null population', comp: 'HuRef Static = 0.998 (FALSE ACCUSATION); Spectral = 0.995 (FALSE)', note: 'Real independent HuggingFace fine-tune of Meta-Llama-3.1-8B cleanly cleared below 0.25 threshold.' },
+      { id: 's3', title: '8B 3-Buyer Collusion + NF4', tag: 'LC10 PartD A4', pct: 100, verdict: '3 / 3 COLLUDERS CAUGHT (0 / 97 FP)', z: 'z = 6.99σ, 6.20σ, 6.18σ', comp: 'TransMark / SignOrbit / SpreadSpectrum erased to ~50% coin flip', note: 'Three enterprise licensees averaged their Dual-Lock weights and quantized to 4-bit NF4; exact colluder set recovered.' },
+      { id: 's4', title: '8B Combined 9-Attack Chain', tag: 'LC10 PartD A3', pct: 100, verdict: '100% AUTHENTICATED (64/64 bits)', z: 'Mean margin = 1.8807', comp: '9-Sym + NF4 + 20% Prune + σ=0.03 Jitter applied simultaneously', note: 'Full combined adversarial laundering leaves Dual-Lock signature cleanly authenticated.' },
+      { id: 's5', title: '7.61B Qwen2.5 NF4 + 9-Sym', tag: 'LC09 PartA/B', pct: 99, verdict: 'STOLEN PROVEN (0.9900 Blind / 0.9837 Δ)', z: '87.3σ on NVIDIA L4 (15.35 GB)', comp: 'Raw Delta Cosine collapses to 0.1799', note: 'Streamed layer-by-layer on single 22 GB L4 GPU with 0% memory blowup.' }
+    ];
+    const scenHost = document.getElementById('linScenarios');
+    const vBox = document.getElementById('linVerdictBox');
+    function selectScenario(sc) {
+      scenHost.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === sc.id)));
+      wafApi.update(sc.pct, `${sc.pct}% · ${sc.title}`, sc.pct < 20 ? 'var(--vermilion)' : 'var(--violet)');
+      vBox.innerHTML = `
+        <div class="replay-row"><span class="replay-lbl">Verdict</span><strong style="color:var(--violet-ink);">${sc.verdict}</strong></div>
+        <div class="replay-row"><span class="replay-lbl">Statistics</span><span>${sc.z}</span></div>
+        <div class="replay-row"><span class="replay-lbl">Competitors</span><span>${sc.comp}</span></div>
+        <div class="replay-row"><span class="replay-lbl">Evidence Note</span><span>${sc.note}</span></div>
+      `;
+    }
+    SCENARIOS.forEach((sc, i) => {
+      const b = el('button', { type: 'button', class: 'preset-card', 'data-id': sc.id, 'aria-pressed': String(i === 0) }, [
+        el('div', { style: 'font-weight:600;font-size:13px;', text: sc.title }),
+        el('div', { class: 'mono-meta', text: sc.tag })
+      ]);
+      b.addEventListener('click', () => selectScenario(sc));
+      scenHost.appendChild(b);
+    });
+    selectScenario(SCENARIOS[0]);
+
+    // §09 Scatter Pareto
+    C.renderScatterChart('linScatter', {
+      pareto: {
+        title: 'LC10 PartD · 15 White-Box Adaptive Attacks (8.03B)',
+        xLabel: 'WikiText-2 Perplexity Damage (ΔPPL)', yLabel: 'Watermark Bit Accuracy (%)',
+        xMin: -0.1, xMax: 5.2, yMin: 40, yMax: 105, fmtX: v => `+${Math.max(0, v).toFixed(1)}`, fmtY: v => `${Math.round(v)}%`,
+        refY: 85, refYLabel: 'Auth Floor',
+        points: [
+          { x: 0.0, y: 100, shape: 'circle', highlight: true, label: 'Clean Dual-Lock', tag: 'Clean (100%)', sub: 'ΔPPL −0.0014 · MMLU 66%' },
+          { x: 0.124, y: 100, shape: 'circle', color: 'var(--violet)', label: 'A1a λ=0.25', sub: 'AUTH · 100% bits · PPL 11.15' },
+          { x: 0.837, y: 100, shape: 'circle', color: 'var(--violet)', label: 'A1a λ=0.50', sub: 'AUTH · 100% bits · PPL 11.86' },
+          { x: 2.185, y: 100, shape: 'circle', color: 'var(--violet)', label: 'A1a λ=0.75', sub: 'AUTH · 100% bits · PPL 13.21' },
+          { x: 3.545, y: 100, shape: 'circle', highlight: true, label: 'A1a λ=0.90', tag: 'A1a λ=0.90 (AUTH)', sub: '100% bits at +3.55 PPL' },
+          { x: 4.877, y: 45.3, shape: 'circle', color: 'var(--vermilion)', label: 'A1a λ=1.00', tag: 'A1a λ=1.00 (+4.88 PPL)', sub: 'Erased only after +4.88 PPL damage' },
+          { x: 0.458, y: 100, shape: 'diamond', color: 'var(--magenta)', label: 'A1b λ=0.50', sub: 'Compensated · AUTH' },
+          { x: 1.373, y: 100, shape: 'diamond', color: 'var(--magenta)', label: 'A1b λ=0.75', sub: 'Compensated · AUTH' },
+          { x: 2.335, y: 100, shape: 'diamond', color: 'var(--magenta)', label: 'A1b λ=0.90', tag: 'A1b λ=0.90', sub: 'Compensated · 100% AUTH' },
+          { x: 3.134, y: 45.3, shape: 'diamond', color: 'var(--vermilion)', label: 'A1b λ=1.00', tag: 'A1b λ=1.00 (+3.13 PPL)', sub: 'Erased at +3.13 PPL' },
+          { x: 0.085, y: 100, shape: 'triangle', color: 'var(--violet)', label: 'A2 σ=0.05', sub: 'Jitter 0.05 · AUTH 100%' },
+          { x: 0.165, y: 75.0, shape: 'triangle', color: 'var(--vermilion)', label: 'A2 σ=0.10', tag: 'A2 σ=0.10 (Disclosed Limit)', sub: 'Honest jitter boundary: 75% bits at +0.165 PPL' },
+          { x: 0.613, y: 64.1, shape: 'triangle', color: 'var(--vermilion)', label: 'A2 σ=0.20', sub: '64.1% bits · +0.613 PPL' },
+          { x: 1.691, y: 48.4, shape: 'triangle', color: 'var(--vermilion)', label: 'A2 σ=0.35', tag: 'A2 σ=0.35', sub: '48.4% bits · MMLU drops to 59%' }
+        ]
+      },
+      sep: {
+        title: 'NS³ D_NS3 vs. HuRef Static (8.03B Stolen vs Innocent)',
+        xLabel: 'HuRef Static Score (%)', yLabel: 'NS³ Lineage D_NS3 Score (%)',
+        xMin: -2, xMax: 105, yMin: -2, yMax: 105, fmtX: v => `${Math.round(v)}%`, fmtY: v => `${Math.round(v)}%`,
+        refY: 25, refYLabel: 'NS³ Decision Threshold (25%)',
+        points: [
+          { x: 0.1, y: 100.0, shape: 'diamond', highlight: true, label: 'Stolen 9-Sym Gauge', tag: 'Stolen 9-Sym (HuRef 0.1%!)', sub: 'NS³ 100% · HuRef completely blind' },
+          { x: 99.6, y: 99.9, shape: 'diamond', highlight: true, label: 'Stolen NF4 / Prune / LoRA', tag: 'Stolen NF4/Prune (99.9%)', sub: 'NS³ detects cleanly' },
+          { x: 100.0, y: 50.1, shape: 'diamond', color: 'var(--violet)', label: 'Stolen 50/50 Merge', tag: '50/50 Merge (50.1%)', sub: 'Above 25% threshold' },
+          { x: 99.8, y: 1.2, shape: 'circle', color: 'var(--vermilion)', label: 'Innocent Hermes-3-8B', tag: 'Innocent Hermes-3 (HuRef FP 99.8%!)', sub: 'NS³ 1.2% · HuRef false accusation' },
+          { x: 99.9, y: 14.1, shape: 'circle', color: 'var(--vermilion)', label: 'Worst of 50 Innocent', tag: 'Max Innocent (14.1%)', sub: '0/50 FP for NS³' }
+        ]
+      }
+    }, { defaultKey: 'pareto', btnSelector: '[data-scat-mode]', capId: 'cap09', fig: 'FIG. 09', caption: 'Adaptive removal Pareto frontier (LC10 PartD) and shared-base false-positive comparison vs. HuRef.' });
+
+    // §10 Closing Bars, Receipts, Master Ledger
+    const closeBars = renderRotatedBars(document.getElementById('linClosingBars'), {
+      labels: ['8B Blind-R', 'FPR50 Exon.', '3-Buyer Col.'],
+      colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
+      onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'],
+      values: [100, 100, 100]
+    }, { maxVal: 100 });
+    renderFigureCaption('cap10', { fig: 'FIG. 10', caption: 'Summary pass rates across Blind-R, Shared-Base FPR50, and 100-Buyer Collusion.', cols: [{ label: 'Gate', num: false }, { label: 'Score', num: true }], getRows: () => [['8B Blind-R 9-Sym+Vocab', '100%'], ['50 Innocent Exonerated', '100% (0/50 FP)'], ['3-Buyer Collusion + NF4', '100% (3/3)']] });
+
+    C.renderReceiptsTable('linReceipts', [
+      { id: 'LC10 (v0.3.0)', hw: 'A100-SXM4-40GB · Meta-Llama-3.1-8B (8.03B)', summary: 'Blind-R 1.000, FPR50 0/50 (AUROC 1.000), ΔPPL −0.0014, 15 adaptive, 2/2 & 3/3 colluders', sha256: LC10_SHA, scheme: 'Ed25519' },
+      { id: 'LC09 (v0.2.0)', hw: 'NVIDIA L4 22GB · Qwen2.5-7B (7.61B)', summary: '15.35 GB streaming, Blind-R 1.000 (152K vocab), +0.9659 ex-merge gap vs Math-7B', sha256: LC09_SHA, scheme: 'Ed25519' }
+    ]);
+
+    const ledgerRows = [
+      { title: 'Meta-Llama-3.1-8B · Blind-R 9-Sym + 128K Vocab Destroy', group: 'LC10 Blind', groupKey: 'lc10', hw: 'A100-40GB', metricA: '1.0000', metricB: 'Raw 0.0003 · z=94.4σ', scorePct: 100.0, detail: 'log10(p) = -1936.1 · 15.63 GB streaming VRAM', proof: LC10_SHA, highlight: true },
+      { title: 'Meta-Llama-3.1-8B · Blind-R NF4 4-Bit + 9-Sym', group: 'LC10 Blind', groupKey: 'lc10', hw: 'A100-40GB', metricA: '0.9918', metricB: 'Raw −0.0001 · z=93.6σ', scorePct: 99.2, detail: '5 held-out layers streamed', proof: LC10_SHA },
+      { title: 'Meta-Llama-3.1-8B · Blind-R 30% Pruned + 9-Sym', group: 'LC10 Blind', groupKey: 'lc10', hw: 'A100-40GB', metricA: '0.9889', metricB: 'Raw 0.0002 · z=93.3σ', scorePct: 98.9, detail: '30% weight pruning + full symmetry laundering', proof: LC10_SHA },
+      { title: 'Meta-Llama-3.1-8B · Shared-Base FPR50 (Hermes-3 + 49 Neg)', group: 'LC10 FPR50', groupKey: 'lc10', hw: 'A100-40GB', metricA: 'AUROC 1.000', metricB: '0/50 FP · HuRef 0.46', scorePct: 100.0, detail: 'z = 5.68σ · CP95 ≤ 5.82% · gap +0.8554 ex-merge', proof: LC10_SHA, highlight: true },
+      { title: 'Meta-Llama-3.1-8B · Dual-Lock Clean Quality (PPL/ARC/MMLU)', group: 'LC10 Dual-Lock', groupKey: 'lc10', hw: 'A100-40GB', metricA: '99.80% Top-1', metricB: 'ΔPPL −0.0014 · MMLU +1%', scorePct: 99.8, detail: 'WT2 11.0268→11.0254 · ARC 81%→82% · MMLU 65%→66%', proof: LC10_SHA },
+      { title: 'Meta-Llama-3.1-8B · Dual-Lock A1a Equalization λ=0.90', group: 'LC10 Adaptive', groupKey: 'adaptive', hw: 'A100-40GB', metricA: '100% AUTH', metricB: '+3.55 PPL damage', scorePct: 100.0, detail: 'Full erasure λ=1.00 costs +4.88 PPL & −10% MMLU', proof: LC10_SHA },
+      { title: 'Meta-Llama-3.1-8B · Dual-Lock A3 Combined 9-Attack Chain', group: 'LC10 Adaptive', groupKey: 'adaptive', hw: 'A100-40GB', metricA: '100% AUTH', metricB: 'Margin 1.8807', scorePct: 100.0, detail: '9-Sym + NF4 + 20% Prune + σ=0.03 Jitter', proof: LC10_SHA },
+      { title: 'Meta-Llama-3.1-8B · A4 2-Buyer & 3-Buyer Collusion + NF4', group: 'LC10 Collusion', groupKey: 'adaptive', hw: 'A100-40GB', metricA: '2/2 & 3/3 TP', metricB: '0/97 Innocent FP', scorePct: 100.0, detail: '100-buyer fleet · z = 8.44σ (2-buyer) & 6.20–6.99σ (3-buyer)', proof: LC10_SHA, highlight: true },
+      { title: 'Meta-Llama-3.1-8B · A2 Jitter Boundary σ=0.10 (Disclosed)', group: 'LC10 Boundary', groupKey: 'adaptive', hw: 'A100-40GB', metricA: '75.0% bits', metricB: '+0.165 ΔPPL (Boundary)', scorePct: 75.0, detail: 'Honest limit: σ≤0.05 is 100% AUTH; σ=0.10 fails Dual-Lock', proof: LC10_SHA },
+      { title: 'Qwen2.5-7B · Blind-R 9-Sym + 152K Vocab Destroy', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '1.0000', metricB: 'Raw 0.0001 · z=88.2σ', scorePct: 100.0, detail: '15.35 GB peak streaming VRAM on 22 GB L4', proof: LC09_SHA, highlight: true },
+      { title: 'Qwen2.5-7B · Shared-Base NF4 + 9-Sym vs Math-7B Sibling', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '0.9837', metricB: 'Gap +0.9659 ex-merge', scorePct: 98.4, detail: 'Qwen2.5-Math-7B cleared at 0.013 (HuRef FP 0.995)', proof: LC09_SHA },
+      { title: 'Qwen2.5-7B · Shared-Base 30% Pruned & LoRA+NF4', group: 'LC09 7.61B', groupKey: 'lc09', hw: 'NVIDIA L4', metricA: '0.9789–0.9838', metricB: 'Raw Delta 0.168–0.178', scorePct: 98.1, detail: 'All 7 stolen attacks detected; all 5 innocent controls cleared', proof: LC09_SHA }
+    ];
+    C.renderMasterLedger({
+      hostId: 'linLedger', filterId: 'linLedgerFilters', searchId: 'linLedgerSearch', countId: 'linLedgerCount', csvBtnId: 'linCsvBtn',
+      csvName: 'ns3-lineage-verified-ledger.csv', rows: ledgerRows,
+      filters: [{ id: 'all', label: 'All (12)' }, { id: 'lc10', label: 'LC10 8B' }, { id: 'adaptive', label: 'Adaptive & Collusion' }, { id: 'lc09', label: 'LC09 7B' }]
+    });
+
+    initReveal({ s01: () => matApi.reveal(), s02: () => stackApi.reveal(), s03: () => dumbApi.reveal(), s04: () => sigBars.reveal(), s10: () => closeBars.reveal() });
+    initScrollLoop(trajApi.onScroll);
+  })();
+  </script>
+</body>
+</html>

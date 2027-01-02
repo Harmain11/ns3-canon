@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<!--
+  NS³ Inventions · NS³ Shield KV (0.2.0) — Live KV-Cache, RoPE & PagedAttention Integrity
+  Editorial Data Visualization & Interactive Technical Dossier (Folio Layout System)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6C50F6">
+  <script>
+    (function () {
+      var ids = ['lavender-press','newsprint','night-edition','gazette-mono','swiss-poster','forest-ochre','riso-pastel'];
+      var t = 'lavender-press';
+      try {
+        var s = localStorage.getItem('ns3.inventions.theme.v1') || localStorage.getItem('ns3.canon.theme.v1') || localStorage.getItem('folio.theme.v1');
+        if (ids.indexOf(s) > -1) t = s;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <title>NS³ Inventions · NS³ Shield KV (0.2.0) — Live KV-Cache Integrity Dossier</title>
+  <meta name="description" content="Dedicated technical dossier for NS³ Shield KV 0.2.0: 100% detection across 6 KV-cache & RoPE fault classes, 0% silent leaks, 1.96% all-in VRAM overhead (51× less than DMR), 239.7 GB/s Triton GPU scan, and native vLLM/TRT-LLM 5D adapters qualified up to 7.61B Qwen2.5.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236C50F6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='600' font-size='13' fill='%23FFFFFF'%3ENS%C2%B3%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./folio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="band" role="banner">
+    <div class="band-inner">
+      <div class="band-left">
+        <span class="band-folio num" id="bandFolioLeft">002</span>
+        <span class="band-running" id="bandTitle">Overview</span>
+      </div>
+      <div class="band-logo-wrap" aria-hidden="true">
+        <span class="logotype logotype--band">
+          <span class="logotype-brand">NS³ Shield KV</span><span class="logotype-rule"></span><span class="logotype-title">Integrity Dossier</span><span class="logotype-year">0.2.0</span>
+        </span>
+      </div>
+      <div class="band-right">
+        <nav class="pager-nav" aria-label="Sections" aria-keyshortcuts="j k 1 2 3 4 5 6 7 8 9 0 g Escape">
+          <span class="pager-label">Section</span>
+          <ol class="pager-list pager-desktop" id="pagerList">
+            <span class="pager-circle" id="pagerCircle" aria-hidden="true"></span>
+            <li><a class="pager-link" href="#s01" data-sec="0" aria-label="Section 1: Overview" aria-current="true">01</a></li>
+            <li><a class="pager-link" href="#s02" data-sec="1" aria-label="Section 2: Fault Classes">02</a></li>
+            <li><a class="pager-link" href="#s03" data-sec="2" aria-label="Section 3: Competitors">03</a></li>
+            <li><a class="pager-link" href="#s04" data-sec="3" aria-label="Section 4: Highlights">04</a></li>
+            <li><a class="pager-link" href="#s05" data-sec="4" aria-label="Section 5: Rollback &amp; Triton">05</a></li>
+            <li><a class="pager-link" href="#s06" data-sec="5" aria-label="Section 6: HBM ROI">06</a></li>
+            <li><a class="pager-link" href="#s07" data-sec="6" aria-label="Section 7: Fault Heatmap">07</a></li>
+            <li><a class="pager-link" href="#s08" data-sec="7" aria-label="Section 8: Live 6-SDC Replay">08</a></li>
+            <li><a class="pager-link" href="#s09" data-sec="8" aria-label="Section 9: VRAM Pareto">09</a></li>
+            <li><a class="pager-link" href="#s10" data-sec="9" aria-label="Section 10: Receipts &amp; Scope">10</a></li>
+          </ol>
+          <div class="pager-mobile">
+            <button type="button" class="pager-step" id="pagerPrev" aria-label="Previous section">←</button>
+            <button type="button" class="pager-toggle" id="pagerToggle" aria-expanded="false" aria-controls="pagerMenu">
+              Section <span class="num" id="pagerMobileNum">01</span> / 10
+            </button>
+            <button type="button" class="pager-step" id="pagerNext" aria-label="Next section">→</button>
+          </div>
+        </nav>
+        <span class="band-folio num" id="bandFolioRight">003</span>
+        <span class="band-sep" aria-hidden="true"></span>
+        <button type="button" class="band-btn" id="themePanelBtn" aria-expanded="false" aria-controls="themePanel" aria-haspopup="dialog">
+          <span class="band-btn-glyph" aria-hidden="true"></span>
+          <span class="band-btn-label">Control panel</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <div class="pager-dropdown" id="pagerMenu" hidden><ol id="pagerDropdownList"></ol></div>
+  <div class="grid-overlay" id="gridOverlay" aria-hidden="true"><div class="grid-overlay-inner"><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div></div></div>
+
+  <main id="main">
+    <!-- SECTION 01: OVERVIEW -->
+    <section class="spread" id="s01" aria-labelledby="h01" data-sec-index="0" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <div class="hero-kicker">
+              <span class="logotype logotype--hero">
+                <span class="logotype-brand">NS³ Shield KV</span><span class="logotype-rule"></span><span class="logotype-title">Live KV Integrity</span><span class="logotype-year">0.2.0</span>
+              </span>
+            </div>
+            <h1 class="display" id="h01" tabindex="-1">100% fault detection and 0-token in-page repair in 1.96% VRAM.</h1>
+            <p class="lede">Protects live GPU PagedAttention &amp; RadixAttention KV caches against all 6 silent data corruption classes — bit flips, token bursts, RoPE/GEMM write SDCs, attention SDCs, cross-tenant page swaps, and catastrophic multi-row corruption — with <strong>0% silent leaks</strong> and <strong>51× less VRAM</strong> than DMR.</p>
+            <div class="hero-meta">
+              <span class="hero-badge">Invention 03 · NS³ Shield KV 0.2.0</span>
+              <span class="mono-meta">NVIDIA L4 · Qwen2.5-7B (7.61B) · Triton 239.7 GB/s · vLLM &amp; TRT-LLM 5D</span>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">50 Audited Fault, Live-SDC &amp; Multi-Tenant Trials</span>
+              <div class="seg-group" role="group" aria-label="Group KV fault trials">
+                <button type="button" class="seg-btn" data-matrix-mode="all" aria-pressed="false">All</button>
+                <button type="button" class="seg-btn" data-matrix-mode="fclass" aria-pressed="true">Fault Class</button>
+                <button type="button" class="seg-btn" data-matrix-mode="model" aria-pressed="false">Model</button>
+                <button type="button" class="seg-btn" data-matrix-mode="action" aria-pressed="false">Action</button>
+              </div>
+            </div>
+            <div id="kvMatrix"></div>
+            <div id="cap01"></div>
+          </div>
+
+          <div class="page-full">
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-num num">100%</span>
+                <span class="kpi-label">Detection across all 6 KV-cache &amp; RoPE fault classes (0% silent leaks)</span>
+                <span class="kpi-meta">100/100 Stress + 12/12 + 6/6 Live</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">1.96%</span>
+                <span class="kpi-label">All-in KV HBM overhead on 7.61B Qwen2.5 (B=64, D=128)</span>
+                <span class="kpi-meta">51.0× Less HBM than DMR (100%)</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">239.7</span>
+                <span class="kpi-label">GB/s Triton GPU scan throughput at 4K context (80% L4 peak HBM)</span>
+                <span class="kpi-meta">0.30 ms (1K) · 0.98 ms (4K)</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num num">16.0×</span>
+                <span class="kpi-label">Fewer recomputed tokens via selective page rollback vs. CRC32</span>
+                <span class="kpi-meta">3.65× Faster CUDA Recovery</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: 6-CLASS FAULT TAXONOMY & QUALIFICATION MATRIX -->
+    <section class="spread spread--spined" id="s02" aria-labelledby="h02" data-sec-index="1" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 02 · Six-Class Threat Model</span>
+            <h2 class="sec-head" id="h02" tabindex="-1">Closing the blind spots that CRC32, DMR, and GEMM-ABFT miss.</h2>
+            <p class="body-copy">Conventional page checksums (<code>CRC32</code>) and dual modular redundancy (<code>DMR</code>) only catch post-write HBM bit flips — they remain <strong>100% blind</strong> to RoPE/GEMM write SDCs (<code>F3</code>), attention QK/PV compute SDCs (<code>F4</code>), and cross-tenant/layer page swaps (<code>F5</code>). NS³ Shield KV catches all 6 classes while repairing <code>F1</code> and <code>F2</code> in-place with <strong>0 recomputed tokens</strong>.</p>
+            <div id="kvStack" style="margin-top:var(--s-4);"></div>
+            <div id="cap02"></div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <span class="micro-upper">Signed Qualification Suites (KV01 – KV07)</span>
+              <span class="mono-meta">Click headers to sort</span>
+            </div>
+            <div id="kvSuites"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: HEAD-TO-HEAD VS CRC32, DMR & GEMM-ABFT DUMBBELL -->
+    <section class="spread spread--spined" id="s03" aria-labelledby="h03" data-sec-index="2" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 03 · Head-to-Head Protection</span>
+            <h2 class="sec-head" id="h03" tabindex="-1">100% coverage at 1.96% VRAM vs. DMR's 100% HBM tax.</h2>
+            <p class="body-copy">Across <code>12</code> verified fault scenarios on <strong>7.61B Qwen2.5-Instruct</strong> (<code>KV07</code>), <code>Unprotected</code> and <code>GEMM-Only ABFT</code> silently leak corrupted tokens on KV-resident faults, while <code>CRC32</code> and <code>DMR</code> miss <code>F3</code>/<code>F4</code>/<code>F5</code> (<code>58%</code> silent leak rate) and force a full <code>1,024</code>-token restart whenever they do detect a fault.</p>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Shield KV comparison view">
+                <button type="button" class="seg-btn" data-bench-regime="vs_crc" aria-pressed="true">vs. CRC32 PageHash</button>
+                <button type="button" class="seg-btn" data-bench-regime="vs_dmr" aria-pressed="false">vs. DMR ReplicatedKV</button>
+                <button type="button" class="seg-btn" data-bench-regime="vs_v01" aria-pressed="false">v0.2 Triton vs v0.1 Legacy</button>
+              </div>
+            </div>
+            <div id="kvDumbbell"></div>
+            <div id="cap03"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: SIGNATURE ROTATED BARS -->
+    <section class="spread spread--spined" id="s04" aria-labelledby="h04" data-sec-index="3" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 04 · Protection Signatures</span>
+            <h2 class="sec-head" id="h04" tabindex="-1">Zero silent leaks on 7.61B Qwen2.5 and native vLLM 5D caches.</h2>
+            <div class="seg-group" role="group" aria-label="Shield KV signature pillar" style="margin-top:var(--s-3);flex-wrap:wrap;">
+              <button type="button" class="seg-btn" data-sig-key="qwen7b" aria-pressed="true">7.61B Qwen2.5</button>
+              <button type="button" class="seg-btn" data-sig-key="live6" aria-pressed="false">Live 6-SDC Decode</button>
+              <button type="button" class="seg-btn" data-sig-key="vllm5d" aria-pressed="false">vLLM &amp; TRT-LLM 5D</button>
+              <button type="button" class="seg-btn" data-sig-key="radix" aria-pressed="false">8-Tenant Radix</button>
+            </div>
+            <div class="rot-lead" style="margin-top:var(--s-4);">
+              <span class="mono-meta" id="sigKicker">KV07 PartC · Qwen2.5-7B-Instruct Frontier Qualification (NVIDIA L4)</span>
+              <span class="rot-lead-num num" id="sigLead">100 %</span>
+              <p class="rot-lead-cap" id="sigCap">fault detection across all 12 matrix cases and 6 live mid-generation SDCs with 0% silent leaks, 1.96% all-in VRAM overhead, and 239.7 GB/s scan.</p>
+            </div>
+          </div>
+          <div class="page-right">
+            <div id="kvRotBars"></div>
+            <div id="cap04"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: ROLLBACK & TRITON BANDWIDTH SCALING TRAJECTORIES -->
+    <section class="spread spread--spined" id="s05" aria-labelledby="h05" data-sec-index="4" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 05 · Rollback &amp; Kernel Scaling</span>
+            <h2 class="sec-head" id="h05" tabindex="-1">16× fewer rollback tokens and 80% L4 HBM scan saturation.</h2>
+            <p class="body-copy">When an unrepairable catastrophic multi-row fault (<code>F6</code>) strikes page <em>p</em> of a 16-page (<code>1,024</code>-token) 7.61B context, <code>CRC32</code> discards the entire KV cache (<code>1,024</code> tokens, <code>1,290 ms</code>). NS³ Shield KV rolls back selectively from page <em>p</em> only (down to <code>64</code> tokens / <code>353 ms</code> — <strong>16× fewer tokens, 3.65× faster CUDA wall clock</strong>). Meanwhile, v0.2 Triton kernels reach <strong>239.7 GB/s</strong> at 4K context and accelerate clean decode <strong>9.97×</strong> over v0.1.</p>
+            <div id="kvMilestones" style="margin-top:var(--s-4);"></div>
+            <div class="callout-box" id="kvMilestoneDetail"></div>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Shield KV scaling trajectory">
+                <button type="button" class="seg-btn" data-traj-mode="rollback" aria-pressed="true">16-Page Rollback (ms)</button>
+                <button type="button" class="seg-btn" data-traj-mode="triton" aria-pressed="false">Triton Scan (GB/s)</button>
+                <button type="button" class="seg-btn" data-traj-mode="decode" aria-pressed="false">v0.1 → v0.2 Speedup</button>
+              </div>
+            </div>
+            <div id="kvTraj"></div>
+            <div id="cap05"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: INTERACTIVE GPU CLUSTER HBM & ROLLBACK ROI WORKBENCH -->
+    <section class="spread spread--spined" id="s06" aria-labelledby="h06" data-sec-index="5" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 06 · Fleet HBM &amp; Recovery Estimator</span>
+            <h2 class="sec-head" id="h06" tabindex="-1">51× less HBM overhead than DMR across serving clusters.</h2>
+            <p class="body-copy">At production block size <code>B=64, D=128</code> (<code>Qwen2.5-7B</code>, <code>KV07</code>), Shield KV adds <strong>1.57% parity + 0.39% verification sketch = 1.96% all-in KV overhead</strong>, compared to <strong>100% extra HBM</strong> for Dual Modular Redundancy (DMR) — freeing <code>98.04%</code> of the protection memory tax for live user concurrency.</p>
+
+            <div class="roi-controls" style="margin-top:var(--s-4);">
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="kvPool">KV-Cache HBM Pool per GPU (GB)</label><span class="num" id="kvPoolVal">40 GB</span></div>
+                <input type="range" id="kvPool" min="10" max="120" step="5" value="40">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="kvNodes">Serving GPUs in Fleet</label><span class="num" id="kvNodesVal">64 GPUs</span></div>
+                <input type="range" id="kvNodes" min="8" max="512" step="8" value="64">
+              </div>
+              <div class="roi-slider-row">
+                <div class="roi-slider-hdr"><label for="kvPos">Catastrophic Fault Page Position</label><span class="num" id="kvPosVal">Page 12 / 16 (75%)</span></div>
+                <input type="range" id="kvPos" min="0" max="15" step="1" value="12">
+              </div>
+            </div>
+            <div class="kpi-strip" style="margin-top:var(--s-3);grid-template-columns:repeat(3,minmax(0,1fr));">
+              <div class="kpi-cell"><span class="kpi-num num" id="kvOutNs3" style="font-size:clamp(20px,2.2vw,30px);">50 GB</span><span class="kpi-label">Shield KV Fleet OH</span></div>
+              <div class="kpi-cell"><span class="kpi-num num" id="kvOutDmr" style="font-size:clamp(20px,2.2vw,30px);">2.56 TB</span><span class="kpi-label">DMR Fleet OH</span></div>
+              <div class="kpi-cell"><span class="kpi-num num" id="kvOutRb" style="font-size:clamp(20px,2.2vw,30px);">4.0×</span><span class="kpi-label">Tokens Saved vs CRC</span></div>
+            </div>
+          </div>
+          <div class="page-right">
+            <div class="scrolly-sticky">
+              <div class="chart-toolbar">
+                <span class="micro-upper" id="kvWbTitle">Protection Coverage &amp; HBM Efficiency Comparison</span>
+              </div>
+              <div id="kvGrouped"></div>
+              <div id="cap06"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 07: 12-CASE FAULT × 5-METHOD PROTECTION HEATMAP -->
+    <section class="spread" id="s07" aria-labelledby="h07" data-sec-index="6" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-full">
+            <span class="sec-kicker">Section 07 · Complete 12-Case Fault Matrix</span>
+            <h2 class="sec-head" id="h07" tabindex="-1">Every fault class audited across 5 protection methods.</h2>
+            <div class="chart-toolbar" style="margin-top:var(--s-3);flex-wrap:wrap;gap:var(--s-3);">
+              <div class="seg-group" role="group" aria-label="Fault heatmap view">
+                <button type="button" class="seg-btn" data-hm-suite="detect" aria-pressed="true">Detection &amp; Zero-Leak (12 Cases)</button>
+                <button type="button" class="seg-btn" data-hm-suite="recomp" aria-pressed="false">Token Preservation % (No Restart)</button>
+              </div>
+              <label class="range-control">
+                <span class="mono-meta">Highlight ≥</span>
+                <input type="range" id="kvHmThresh" min="0" max="95" step="5" value="0">
+                <span class="mono-meta num" id="kvHmThreshOut">0%</span>
+              </label>
+            </div>
+            <div id="kvHeatmap"></div>
+            <div id="cap07"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 08: LIVE 24-TOKEN 6-SDC DECODE REPLAY & RADIX QUARANTINE -->
+    <section class="spread spread--spined" id="s08" aria-labelledby="h08" data-sec-index="7" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 08 · Live Generation &amp; Multi-Tenant Replay</span>
+            <h2 class="sec-head" id="h08" tabindex="-1">24/24 exact tokens under 6 live mid-generation SDC injections.</h2>
+            <p class="body-copy">Recorded directly in signed receipt <code>KV07 PartC</code> on <strong>Qwen2.5-7B-Instruct</strong> (NVIDIA L4): six consecutive faults (<code>F1</code> word flip, <code>F2</code> 512-col burst, <code>F3</code> write SDC, <code>F4</code> attention SDC, <code>F5</code> swap, <code>F6</code> catastrophic) are injected live during greedy autoregressive decoding. Unprotected decoding collapses into garbage at token 7; Shield KV delivers <strong>24/24 identical tokens</strong>.</p>
+            <div class="replay-box" style="margin-top:var(--s-3);">
+              <div class="replay-row"><span class="replay-lbl">Clean Ref</span><span>"GPU high-bandwidth memory to paged key-value caches shared across tenants via RadixAttention prefix trees. Silent data corruption"</span></div>
+              <div class="replay-row"><span class="replay-lbl" style="color:var(--violet-ink);font-weight:600;">NS³ Shield KV</span><strong style="color:var(--violet-ink);">"GPU high-bandwidth memory to paged key-value caches shared across tenants via RadixAttention prefix trees. Silent data corruption" (24/24 EXACT)</strong></div>
+              <div class="replay-row"><span class="replay-lbl" style="color:var(--vermilion-ink);font-weight:600;">Unprotected</span><span style="color:var(--vermilion-ink);">"GPU high-bandwidth memory to p!!!!!!!!!!!!!!!!!" (7/24 — SILENT COLLAPSE)</span></div>
+            </div>
+            <div class="preset-grid" id="kvEvents" style="margin-top:var(--s-3);"></div>
+          </div>
+          <div class="page-right">
+            <div class="waffle-card">
+              <div class="waffle-head">
+                <div>
+                  <span class="micro-upper">Live Token Fidelity &amp; Fault Telemetry</span>
+                  <div class="mono-meta" id="kvWafSub" style="margin-top:4px;">100% · 24/24 Exact Tokens Under 6 Live SDCs</div>
+                </div>
+              </div>
+              <div class="waffle-body">
+                <svg id="kvWaffleSvg" style="width:240px;height:240px;flex-shrink:0;"></svg>
+                <div class="waffle-rot-frame" aria-hidden="true">
+                  <span class="rot-num-text is-active" id="kvWafNum">100</span>
+                </div>
+              </div>
+            </div>
+            <div class="callout-box" style="margin-top:var(--s-4);">
+              <span class="micro-upper">8-Tenant RadixAttention Prefix Quarantine (KV07 PartC)</span>
+              <div class="replay-box" style="margin-top:8px;">
+                <div class="replay-row"><span class="replay-lbl">Shared Prefix</span><span><strong>8 / 8 tenants</strong> verified exact; <strong>7 / 7</strong> sibling tenants automatically quarantined on unrepairable <code>F6</code></span></div>
+                <div class="replay-row"><span class="replay-lbl">Cross-Tenant Leaks</span><span><strong style="color:var(--violet-ink);">0 cross-tenant contaminations</strong> across both CPU (<code>KV03</code>) and 7.61B L4 GPU (<code>KV07</code>)</span></div>
+                <div class="replay-row"><span class="replay-lbl">vLLM / TRT-LLM 5D</span><span>Native 5D paged blocks: <code>1.569%</code> parity OH, <code>5.46 ms</code> F2 exact repair, F5 swap caught, F6 quarantined</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 09: PROTECTION VS VRAM PARETO SCATTER -->
+    <section class="spread spread--spined" id="s09" aria-labelledby="h09" data-sec-index="8" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 09 · Protection–Memory Pareto</span>
+            <h2 class="sec-head" id="h09" tabindex="-1">Upper-left dominance: 100% fault coverage at 1.96% VRAM.</h2>
+            <p class="body-copy">Every existing baseline forces an untenable trade-off: <code>CRC32</code> uses negligible memory (<code>0.003%</code>) yet misses <code>58%</code> of live fault classes; <code>DMR</code> doubles KV HBM consumption (<code>+100%</code>) and still misses compute/RoPE/swap SDCs. NS³ Shield KV sits alone at the Pareto frontier: <code>100%</code> fault detection in <code>1.96%</code> HBM.</p>
+          </div>
+          <div class="page-right">
+            <div class="chart-toolbar">
+              <div class="seg-group" role="group" aria-label="Shield KV scatter view">
+                <button type="button" class="seg-btn" data-scat-mode="vram" aria-pressed="true">Coverage vs VRAM OH</button>
+                <button type="button" class="seg-btn" data-scat-mode="scan" aria-pressed="false">Triton Scan Time vs Ctx</button>
+              </div>
+            </div>
+            <div id="kvScatter"></div>
+            <div id="cap09"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10: RECEIPTS, CANDID BOUNDARIES & FULL LEDGER -->
+    <section class="spread" id="s10" aria-labelledby="h10" data-sec-index="9" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <span class="sec-kicker">Section 10 · Receipts &amp; Deployment Scope</span>
+            <h2 class="sec-head" id="h10" tabindex="-1">Three signed hardware receipts and clear OEM pilot scope.</h2>
+            <div id="kvClosingBars" style="margin-top:var(--s-4);"></div>
+            <div id="cap10"></div>
+          </div>
+          <div class="page-right">
+            <div class="callout-box">
+              <span class="micro-upper">Candid Engineering Boundaries (v0.2.0)</span>
+              <p style="margin:8px 0 6px;font-size:13.5px;"><strong>Python-Wrapper Decode Overhead Today:</strong> While the standalone Triton HBM scan runs in <code>0.30 ms</code> (1K) to <code>0.98 ms</code> (4K) at <code>80%</code> peak L4 bandwidth, full end-to-end Python-wrapper HuggingFace decode adds <code>96.8%–118.7%</code> per-token overhead on L4 (down <code>9.97×</code> from v0.1's <code>2,080%</code>). Eliminating Python dispatch via native C++ CUDA-Graph integration inside vLLM/TRT-LLM is the planned OEM pilot stage.</p>
+              <p style="margin:0;font-size:13.5px;"><strong>Hardware Fault Injection (<code>KV08-HW</code>):</strong> All <code>KV01</code>–<code>KV07</code> results use deterministic software-injected faults replicating HBM/RoPE/GEMM/swap SDCs; bare-metal physical ECC/beamline qualification (<code>KV08-HW</code>) is scoped for semiconductor partner pilots.</p>
+            </div>
+            <details style="margin-top:var(--s-4);" open>
+              <summary class="accordion-sum">All 3 Detached Ed25519 Signed Shield KV Receipts (Click SHA-256 to Copy)</summary>
+              <div id="kvReceipts"></div>
+            </details>
+          </div>
+
+          <div class="page-full" style="margin-top:var(--s-5);">
+            <div class="chart-toolbar" style="flex-wrap:wrap;gap:var(--s-3);">
+              <div>
+                <span class="micro-upper">Master NS³ Shield KV Verified Evidence Ledger</span>
+                <div class="mono-meta" id="kvLedgerCount" style="margin-top:2px;"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;">
+                <div class="seg-group" id="kvLedgerFilters"></div>
+                <input type="search" id="kvLedgerSearch" class="search-input" placeholder="Filter Qwen, vLLM, Triton, F1–F6…" aria-label="Filter Shield KV ledger">
+                <button type="button" class="fig-table-btn" id="kvCsvBtn">Download CSV ↓</button>
+              </div>
+            </div>
+            <div id="kvLedger"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon" role="contentinfo">
+    <div class="spread-container">
+      <div class="colophon-grid">
+        <div class="colophon-col">
+          <span class="logotype logotype--footer"><span class="logotype-brand">NS³ Shield KV</span><span class="logotype-rule"></span><span class="logotype-title">Integrity Dossier</span></span>
+          <span class="micro-upper" style="margin-top:var(--s-2);">Release 0.2.0 · Invention 03 of 05</span>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">About NS³ Shield KV</span>
+          <p>Live GPU KV-cache, RoPE, PagedAttention &amp; RadixAttention integrity protection with 0-token in-page repair, 1.96% all-in HBM overhead, and native vLLM/TRT-LLM 5D adapters.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Evidence Integrity</span>
+          <p>3 detached Ed25519 signed receipts (<code>KV01_KV05</code> CPU, <code>KV06</code> 1B L4 GPU, <code>KV07</code> 7.61B Qwen2.5 + Triton + vLLM/TRT-LLM 5D).</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Proprietary Notice &amp; NDA</span>
+          <p>Closed-source, pre-patent-filing software owned by Harmain Mughal / NS³ Research. Zero kernel or parity algorithm source exposed publicly. OEM &amp; inference pilots under mutual NDA.</p>
+        </div>
+      </div>
+      <div class="colophon-bottom">
+        <a href="#s01" class="back-top">Back to top ↑</a>
+        <span class="mono-meta">Switch inventions in top bar · J / K step spreads · 1–0 jump · G 12-col grid</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="themePanel" class="theme-panel" aria-labelledby="themePanelTitle">
+    <div class="theme-panel-inner" id="themePanelInner">
+      <div class="theme-panel-band">
+        <div class="theme-panel-band-left"><span class="band-folio num">CP</span><h2 id="themePanelTitle">Control panel</h2></div>
+        <button type="button" class="band-btn" id="themePanelClose"><span>Close</span><span class="band-close-x" aria-hidden="true"></span></button>
+      </div>
+      <div class="theme-panel-body">
+        <p class="mono-meta">Colour theme</p>
+        <p class="theme-panel-lede">Recolours every spread, SVG chart and control across 7 WCAG 2.2 AA palettes across all 5 NS³ inventions.</p>
+        <fieldset class="theme-list" id="themeList"><legend class="sr-only">Colour theme</legend></fieldset>
+        <div class="theme-panel-tools">
+          <button type="button" class="seg-btn" id="gridToggleBtn" aria-pressed="false">12-Col Grid Overlay (G)</button>
+          <button type="button" class="seg-btn" id="printReportBtn">Print / Export PDF</button>
+        </div>
+      </div>
+      <div class="theme-panel-footer">
+        <button type="button" class="seg-btn" id="themeReset">Reset to default</button>
+        <span class="mono-meta" id="themeStorageNote">Saved on this device</span>
+      </div>
+      <p id="themeStatus" role="status" aria-live="polite" class="sr-only"></p>
+    </div>
+  </dialog>
+
+  <div role="tooltip" id="tt" hidden><div class="tt-cat" id="ttCat"></div><div class="tt-val" id="ttVal"></div><div class="tt-sub" id="ttSub"></div></div>
+  <div id="toast" class="toast-folio" role="status"></div>
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+
+  <script src="./folio-core.js"></script>
+  <script src="./folio-charts.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const { bootChrome, renderRotatedBars, renderFigureCaption, initReveal, initScrollLoop, el } = window.NS3Folio;
+    const C = window.NS3Charts;
+
+    const SECTIONS = [
+      { id: 's01', num: '01', short: 'Overview', folioL: '002', folioR: '003' },
+      { id: 's02', num: '02', short: 'Fault Classes', folioL: '010', folioR: '011' },
+      { id: 's03', num: '03', short: 'Competitors', folioL: '018', folioR: '019' },
+      { id: 's04', num: '04', short: 'Highlights', folioL: '026', folioR: '027' },
+      { id: 's05', num: '05', short: 'Rollback & Triton', folioL: '034', folioR: '035' },
+      { id: 's06', num: '06', short: 'HBM ROI', folioL: '042', folioR: '043' },
+      { id: 's07', num: '07', short: 'Fault Heatmap', folioL: '050', folioR: '051' },
+      { id: 's08', num: '08', short: 'Live 6-SDC Replay', folioL: '058', folioR: '059' },
+      { id: 's09', num: '09', short: 'VRAM Pareto', folioL: '066', folioR: '067' },
+      { id: 's10', num: '10', short: 'Receipts & Scope', folioL: '074', folioR: '075' }
+    ];
+
+    const KV01_SHA = 'b28507ad3cdb2e928b15d6ad73b0715ab3d64fe7f242c28a68d72ccbb831722d';
+    const KV06_SHA = '1d8d058c106e9fa42cf72e54cb20c7d189509d64cd1196e5d117b5e12ec57b25';
+    const KV07_SHA = '85ffedd9e84d925edbe036d43896c0daec81b6404fd22836de1cfb1512fbb3cf';
+
+    bootChrome('shield-kv', SECTIONS);
+
+    // §01 50-trial Unit Matrix (36 fault matrix cases across 3 models + 6 live SDCs + 8 Radix tenants)
+    const fCases = [
+      ['F1 Word Flip (Exp)', 'F1–F2 In-Page Repair', '0-Token Repair'],
+      ['F1 Word Flip (Mant)', 'F1–F2 In-Page Repair', '0-Token Repair'],
+      ['F2 Token Burst (K)', 'F1–F2 In-Page Repair', '0-Token Repair'],
+      ['F2 Token Burst (V)', 'F1–F2 In-Page Repair', '0-Token Repair'],
+      ['F3 RoPE Pos SDC', 'F3–F4 Compute SDC', '1-Tok Step Retry'],
+      ['F3 Wk GEMM SDC', 'F3–F4 Compute SDC', '1-Tok Step Retry'],
+      ['F3 Wv GEMM SDC', 'F3–F4 Compute SDC', '1-Tok Step Retry'],
+      ['F4 Attn QK SDC', 'F3–F4 Compute SDC', '1-Tok Step Retry'],
+      ['F4 Attn PV SDC', 'F3–F4 Compute SDC', '1-Tok Step Retry'],
+      ['F5 Cross-Tenant Swap', 'F5 Swap & Isolation', 'Selective Rollback'],
+      ['F5 Layer Swap', 'F5 Swap & Isolation', 'Selective Rollback'],
+      ['F6 Multi-Row Catastrophic', 'F6 Catastrophic', 'Quarantine + Rollback']
+    ];
+    const matItems = [];
+    ['Qwen2.5-7B (L4)', 'SmolLM2-135M (CPU)', 'Pythia-160M (CPU)'].forEach(model => {
+      fCases.forEach(([nm, fc, act]) => matItems.push({ label: `${model.split(' ')[0]} · ${nm}`, group: fc, groupKey: fc, model, action: act, cat: model, value: '100% Caught (0 Leak)', sub: act }));
+    });
+    ['Live SDC #1 (F1 L4)', 'Live SDC #2 (F2 L12)', 'Live SDC #3 (F3 L8)', 'Live SDC #4 (F4 L18)', 'Live SDC #5 (F5 L6)', 'Live SDC #6 (F6)'].forEach((nm, i) => {
+      matItems.push({ label: `Qwen2.5-7B ${nm}`, group: 'Live 6-SDC Decode', groupKey: 'Live 6-SDC Decode', model: 'Qwen2.5-7B (L4)', action: i < 2 ? '0-Token Repair' : 'Live Recovery', cat: 'KV07 Live', value: '24/24 Exact', sub: 'Mid-generation injection' });
+    });
+    for (let t = 1; t <= 8; t++) {
+      matItems.push({ label: `Radix Tenant #${t}`, group: 'F5 Swap & Isolation', groupKey: 'F5 Swap & Isolation', model: 'Qwen2.5-7B (L4)', action: t === 1 ? 'Detected & Isolated' : 'Sibling Quarantined', cat: '8-Tenant Radix', value: '0 Leaks', sub: '8/8 exact · 0 cross-tenant contamination' });
+    }
+
+    const matApi = C.renderUnitMatrix('kvMatrix', matItems, {
+      defaultMode: 'fclass', btnSelector: '[data-matrix-mode]',
+      modes: [
+        { id: 'all', label: 'All' },
+        { id: 'fclass', label: 'Fault Class', groupBy: x => x.group },
+        { id: 'model', label: 'Model', groupBy: x => x.model },
+        { id: 'action', label: 'Action', groupBy: x => x.action }
+      ],
+      capId: 'cap01', fig: 'FIG. 01',
+      caption: 'All 50 audited KV-cache fault, live-SDC, and 8-tenant RadixAttention isolation trials from KV01_KV05 and KV07 (100% caught, 0 silent leaks).'
+    });
+
+    // §02 Stack + Qualification Directory
+    const stackApi = C.renderStackBar('kvStack', [
+      { label: 'F3–F4 Compute SDC', short: 'F3–F4 Write/Attn', count: 15, sub: 'CRC32 & DMR 100% blind; Shield KV 100% caught' },
+      { label: 'F5 Swap & Isolation', short: 'F5 Swap & Radix', count: 14, sub: 'Cross-tenant/layer swaps + 8-tenant Radix quarantine' },
+      { label: 'F1–F2 In-Page Repair', short: 'F1–F2 In-Page', count: 12, sub: '0-token exact GPU/CPU repair (1.56 ms)' },
+      { label: 'Live 6-SDC Decode', short: 'Live 6-SDC', count: 6, sub: '24/24 exact tokens vs Unprotected 7/24 collapse' },
+      { label: 'F6 Catastrophic', short: 'F6 Rollback', count: 3, sub: 'Selective page rollback (up to 16× fewer tokens)' }
+    ], { capId: 'cap02', fig: 'FIG. 02', caption: 'Fault-class distribution across CPU (KV01–KV05) and 7.61B L4 GPU (KV07) qualifications.', onHover: k => matApi.highlightGroup(k) });
+
+    C.renderDirectoryTable('kvSuites', [
+      { id: 'KV07 PartC', target: 'Qwen2.5-7B-Instruct (7.61B)', hw: 'NVIDIA L4', result: '12/12 + 6/6 Live · 1.96% VRAM · 16× Rollback', scope: 'Frontier 7B Qualification', highlight: true },
+      { id: 'KV07 PartB', target: 'vLLM & TRT-LLM 5D + Triton', hw: 'NVIDIA L4', result: '239.7 GB/s (80% BW) · 1.57% Parity · 5.46 ms', scope: 'Native 5D Paged Adapters', highlight: true },
+      { id: 'KV07 PartA', target: 'TinyLlama-1.1B (v0.2 vs v0.1)', hw: 'NVIDIA L4', result: '9.97× Faster Clean Decode (94.9 vs 945.9 ms)', scope: 'On-GPU Triton Speedup' },
+      { id: 'KV06', target: 'TinyLlama-1.1B GPU Baseline', hw: 'NVIDIA L4', result: '0 Clean FP · 1.000 Top-1 · 3.93% (B=32)', scope: 'v0.1rc1 GPU Qualification' },
+      { id: 'KV01–KV05', target: 'SmolLM2-135M & Pythia-160M', hw: 'CPU', result: '100/100 Stress · 0 Leaks · 1.56 ms Repair', scope: 'Full Fault, Radix & Rollback CPU Suite' }
+    ], [
+      { key: 'id', label: 'Suite', num: false },
+      { key: 'target', label: 'Model / Runtime', num: false },
+      { key: 'hw', label: 'Hardware', num: false },
+      { key: 'result', label: 'Verified Outcome', num: false },
+      { key: 'scope', label: 'Scope', num: false }
+    ]);
+
+    // §03 Head-to-Head Dumbbell
+    const dumbApi = C.renderDumbbellChart('kvDumbbell', {
+      vs_crc: {
+        title: 'NS³ Shield KV 0.2.0 vs. CRC32 PageHash (Qwen2.5-7B · KV07)',
+        leftLabel: 'NS³ Shield KV 0.2.0', rightLabel: 'CRC32 PageHash',
+        xMin: 0, xMax: 105, ticks: [0, 25, 50, 75, 100], fmtTick: v => `${v}%`, fmtVal: v => `${v.toFixed(1)}%`,
+        rows: [
+          { label: 'All-6 Fault Detection', short: 'All-6 Detect', ns3: 100.0, base: 41.7, badge: '100% vs 41.7%', sub: 'CRC32 misses all 7 F3/F4/F5 cases (5/12 detected)', highlight: true },
+          { label: 'Zero Silent Leakage', short: 'Zero Leaks', ns3: 100.0, base: 41.7, badge: '100% vs 41.7%', sub: '0% silent leaks vs CRC32 58.3% silent corruption', highlight: true },
+          { label: '0-Token In-Page Repair (F1–F2)', short: 'In-Page Repair', ns3: 100.0, base: 0.0, badge: '100% vs 0%', sub: 'CRC32 forces 1,024-token full prefill restart' },
+          { label: 'Late-Page Rollback Saved', short: 'Rollback Saved', ns3: 93.8, base: 0.0, badge: '93.8% (16× less)', sub: '64 vs 1,024 recomputed tokens on page 15/16' },
+          { label: 'Radix 8-Tenant Isolation', short: 'Radix Isol.', ns3: 100.0, base: 0.0, badge: '100% (0 leaks)', sub: '7/7 sibling tenants quarantined cleanly' }
+        ]
+      },
+      vs_dmr: {
+        title: 'NS³ Shield KV 0.2.0 vs. DMR ReplicatedKV (Qwen2.5-7B · KV07)',
+        leftLabel: 'NS³ Shield KV 0.2.0', rightLabel: 'DMR ReplicatedKV',
+        xMin: 0, xMax: 105, ticks: [0, 25, 50, 75, 100], fmtTick: v => `${v}%`, fmtVal: v => `${v.toFixed(1)}%`,
+        rows: [
+          { label: 'HBM Efficiency (100 − OH)', short: 'HBM Efficiency', ns3: 98.04, base: 0.0, badge: '98.0% vs 0.0%', sub: '1.96% all-in vs DMR 100% duplicate KV HBM (51× less)', highlight: true },
+          { label: 'All-6 Fault Detection', short: 'All-6 Detect', ns3: 100.0, base: 41.7, badge: '100% vs 41.7%', sub: 'DMR still misses F3/F4/F5 compute & swap SDCs', highlight: true },
+          { label: 'Zero Silent Leakage', short: 'Zero Leaks', ns3: 100.0, base: 41.7, badge: '100% vs 41.7%', sub: '0% silent leaks vs 58.3%' },
+          { label: '0-Token In-Page Repair', short: 'In-Page Repair', ns3: 100.0, base: 0.0, badge: '100% vs 0%', sub: 'Exact GPU repair in 1.56 ms without recompute' }
+        ]
+      },
+      vs_v01: {
+        title: 'v0.2.0 On-GPU Triton vs. v0.1.0rc1 Legacy CPU Hash (L4 · ms/tok lower is better)',
+        leftLabel: 'v0.2.0 Triton', rightLabel: 'v0.1.0rc1 Legacy',
+        xMin: 0, xMax: 1000, ticks: [0, 250, 500, 750, 1000], fmtTick: v => `${v}ms`, fmtVal: v => `${v.toFixed(1)} ms`,
+        rows: [
+          { label: 'Ctx 512 · Production Stream', short: 'Ctx 512 Stream', ns3: 90.6, base: 517.1, badge: '5.71× faster', sub: 'Unshielded 44.5 ms/tok · 0 clean FP' },
+          { label: 'Ctx 512 · Strict On-GPU', short: 'Ctx 512 Strict', ns3: 92.1, base: 517.1, badge: '5.61× faster', sub: '1.000 Top-1 agreement' },
+          { label: 'Ctx 1024 · Production Stream', short: 'Ctx 1024 Stream', ns3: 94.9, base: 945.9, badge: '9.97× faster', sub: 'Unshielded 43.4 ms/tok · 0 clean FP', highlight: true },
+          { label: 'Ctx 1024 · Strict On-GPU', short: 'Ctx 1024 Strict', ns3: 95.4, base: 945.9, badge: '9.92× faster', sub: 'KL 9.7e-7 nats · 1.000 Top-1', highlight: true }
+        ]
+      }
+    }, { defaultKey: 'vs_crc', btnSelector: '[data-bench-regime]', capId: 'cap03', fig: 'FIG. 03', caption: 'Head-to-head detection, HBM efficiency, and Triton acceleration from signed receipt KV07.' });
+
+    // §04 Signature Rotated Bars
+    const SIGS = {
+      qwen7b: {
+        kicker: 'KV07 PartC · Qwen2.5-7B-Instruct Frontier Qualification (NVIDIA L4)', lead: '100 %',
+        cap: 'fault detection across all 12 matrix cases and 6 live mid-generation SDCs with 0% silent leaks, 1.96% all-in VRAM overhead, and 239.7 GB/s scan.',
+        labels: ['All-6 Fault Detect', 'VRAM Saved vs DMR', 'L4 HBM Peak BW'], values: [100, 98, 80],
+        exact: ['100% (12/12 + 6/6 live; 0 silent leaks)', '98.04% saved (1.96% all-in = 51.0× less than DMR)', '80.0% of L4 peak HBM (239.7 GB/s at 4K ctx)']
+      },
+      live6: {
+        kicker: 'KV07 PartC · Live 24-Token Generation Under 6 Sequential SDCs', lead: '24 / 24',
+        cap: 'exact output tokens matching clean reference on Qwen2.5-7B-Instruct while unprotected decoding collapses at token 7 ("p!!!!!!!!!!!!!!!!!").',
+        labels: ['Shield KV Exact', 'Unprotected Collapse', 'Zero Silent Leaks'], values: [100, 29, 100],
+        exact: ['24 / 24 exact tokens (100% fidelity)', '7 / 24 tokens before collapsing to "p!!!!!!!!!!!!!!!!!"', '6 / 6 live SDCs intercepted with 0 leaks']
+      },
+      vllm5d: {
+        kicker: 'KV07 PartB · Native vLLM & TensorRT-LLM 5D Paged Adapters', lead: '1.57 %',
+        cap: 'native 5D parity overhead with exact F2 burst repair in 5.46 ms, F5 cross-tenant swap detection, and F6 catastrophic quarantine.',
+        labels: ['vLLM F2 Exact Repair', 'HBM Preserved (5D)', 'TRT-LLM F2 Repair'], values: [100, 98, 100],
+        exact: ['100% exact 0-bit repair in 5.464 ms on 5D paged KV', '98.43% HBM preserved (1.569% parity overhead)', '100% exact repair verified on TRT-LLM 5D layout']
+      },
+      radix: {
+        kicker: 'KV03 & KV07 · 8-Tenant Shared RadixAttention Prefix Isolation', lead: '0 Leaks',
+        cap: '8/8 tenants verified exact; when an unrepairable F6 fault hits a shared prefix page, 7/7 sibling tenants are quarantined automatically.',
+        labels: ['Tenants Exact (8/8)', 'Siblings Quarantined', 'Late Rollback Saved'], values: [100, 100, 94],
+        exact: ['8 / 8 tenants verified exact on Qwen2.5-7B L4', '7 / 7 shared-prefix siblings quarantined (0 leaks)', '93.75% tokens saved (64 vs 1,024 = 16× reduction)']
+      }
+    };
+    let curSig = 'qwen7b';
+    const sigBars = renderRotatedBars(document.getElementById('kvRotBars'), {
+      labels: SIGS.qwen7b.labels, colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
+      onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'], values: SIGS.qwen7b.values
+    }, { maxVal: 100, getTooltip: i => { const r = SIGS[curSig]; return { cat: r.labels[i], val: `${r.values[i]} %`, sub: r.exact[i] }; } });
+    renderFigureCaption('cap04', { fig: 'FIG. 04', caption: 'Flagship Shield KV 0.2.0 metrics across Qwen2.5-7B, live decode, vLLM/TRT-LLM 5D, and RadixAttention.', cols: [{ label: 'Pillar', num: false }, { label: 'M1', num: true }, { label: 'M2', num: true }, { label: 'M3', num: true }], getRows: () => Object.values(SIGS).map(r => [r.kicker.split('·')[1].trim(), `${r.labels[0]}: ${r.values[0]}%`, `${r.labels[1]}: ${r.values[1]}%`, `${r.labels[2]}: ${r.values[2]}%`]) });
+    document.querySelectorAll('[data-sig-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curSig = btn.getAttribute('data-sig-key');
+        document.querySelectorAll('[data-sig-key]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        const r = SIGS[curSig];
+        sigBars.update(r.values, r.labels);
+        document.getElementById('sigKicker').textContent = r.kicker;
+        document.getElementById('sigLead').textContent = r.lead;
+        document.getElementById('sigCap').textContent = r.cap;
+      });
+    });
+
+    // §05 Scaling Trajectories
+    const trajApi = C.renderLineTrajectory('kvTraj', 'kvMilestones', 'kvMilestoneDetail', {
+      rollback: {
+        title: 'KV07 PartC · 16-Page Selective Rollback CUDA Recovery Time (Qwen2.5-7B)',
+        xLabels: ['Page 0 (0%)', 'Page 8 (50%)', 'Page 12 (75%)', 'Page 15 (94%)'], yMin: 0, yMax: 1400, fmtY: v => `${Math.round(v)} ms`,
+        series: [
+          { label: 'NS³ Selective Rollback (ms)', short: 'Shield KV', color: 'var(--violet)', bold: true, values: [1255.6, 716.8, 482.0, 353.1] },
+          { label: 'CRC32 Full Restart (ms)', short: 'CRC32', color: 'var(--vermilion)', dashed: true, values: [1289.9, 1289.9, 1289.9, 1289.9] }
+        ],
+        milestones: [
+          { short: 'Page 0', tag: 'Page 0 / 16 · Worst Case', stat: '1,256 vs 1,290 ms (1.03×)', title: 'Equal Floor When Page 0 Corrupts', desc: 'Even when an unrepairable F6 fault hits the very first page (1,024 tokens recomputed), Shield KV matches full restart with zero regression.' },
+          { short: 'Page 8', tag: 'Page 8 / 16 · Mid Context', stat: '717 vs 1,290 ms (1.80×)', title: '2.0× Fewer Tokens Recomputed (512 vs 1,024)', desc: 'Prefix pages 0–7 stay cryptographically verified and untouched in HBM.' },
+          { short: 'Page 12', tag: 'Page 12 / 16 · Late Context', stat: '482 vs 1,290 ms (2.68×)', title: '4.0× Fewer Tokens Recomputed (256 vs 1,024)', desc: '75% of the context is preserved in place on NVIDIA L4.' },
+          { short: 'Page 15', tag: 'Page 15 / 16 · Tail Page', stat: '353 vs 1,290 ms (3.65×)', title: '16.0× Fewer Tokens Recomputed (64 vs 1,024)', desc: 'Only the single corrupted tail block (64 tokens) is regenerated; 100% top-1 exact output.' }
+        ]
+      },
+      triton: {
+        title: 'KV07 PartB · Triton On-GPU HBM Scan Throughput (28 Layers · L4)',
+        xLabels: ['1K (448 blks)', '2K (896 blks)', '4K (1792 blks)'], yMin: 0, yMax: 300, fmtY: v => `${Math.round(v)} GB/s`,
+        series: [
+          { label: 'Triton Effective BW (GB/s)', short: 'Triton BW', color: 'var(--violet)', bold: true, values: [195.6, 193.5, 239.7] },
+          { label: 'L4 Peak HBM Ceiling (300 GB/s)', short: 'L4 Peak', color: 'var(--vermilion)', dashed: true, values: [300, 300, 300] }
+        ],
+        milestones: [
+          { short: '1K Ctx', tag: '1,024 Tokens · 56 MB KV', stat: '0.300 ms · 195.6 GB/s', title: 'Sub-Millisecond Full-Cache Verification', desc: 'Verifies all 448 blocks across 28 layers in 300 microseconds on NVIDIA L4.' },
+          { short: '4K Ctx', tag: '4,096 Tokens · 224 MB KV', stat: '0.980 ms · 239.7 GB/s', title: '80% of Physical L4 HBM Peak Saturated', desc: 'Verifies 1,792 paged blocks (224 MB) in 0.98 ms — proving the underlying kernel is purely memory-bandwidth bound.' }
+        ]
+      },
+      decode: {
+        title: 'KV07 PartA · Clean Decode Latency: v0.1 Legacy vs v0.2 Triton (ms/tok)',
+        xLabels: ['Ctx 512 (B=32)', 'Ctx 1024 (B=32)'], yMin: 0, yMax: 1000, fmtY: v => `${Math.round(v)} ms`,
+        series: [
+          { label: 'v0.2 Production Stream', short: 'v0.2 Stream', color: 'var(--violet)', bold: true, values: [90.6, 94.9] },
+          { label: 'Unshielded Baseline', short: 'Unshielded', color: 'var(--magenta)', values: [44.5, 43.4] },
+          { label: 'v0.1rc1 Legacy CPU Hash', short: 'v0.1 Legacy', color: 'var(--vermilion)', dashed: true, values: [517.1, 945.9] }
+        ],
+        milestones: [
+          { short: '512 Ctx', tag: '512 Tokens · 5.71× Speedup', stat: '517.1 → 90.6 ms/tok', title: 'Eliminated Host-Device Sync Bottleneck', desc: 'Moving verification on-GPU with Triton cuts decode overhead from 1,062% down to 103.6%.' },
+          { short: '1024 Ctx', tag: '1,024 Tokens · 9.97× Speedup', stat: '945.9 → 94.9 ms/tok', title: 'Flat Scaling Across Context Length', desc: 'Legacy CPU hashing scaled linearly to 946 ms/tok while v0.2 stays flat at 94.9 ms/tok (with C++ CUDA-Graph pilot scoped next).' }
+        ]
+      }
+    }, { defaultKey: 'rollback', btnSelector: '[data-traj-mode]', capId: 'cap05', fig: 'FIG. 05', caption: 'Selective CUDA rollback scaling, Triton HBM bandwidth saturation, and v0.1→v0.2 latency drop (KV07).' });
+
+    // §06 HBM ROI Workbench + Grouped Chart
+    const kvGrp = C.renderGroupedColumns('kvGrouped', {
+      title: 'KV07 · Protection Metrics: NS³ Shield KV vs CRC32 & DMR (%)',
+      yMax: 100, unit: '%',
+      series: [
+        { key: 'ns3', label: 'NS³ Shield KV', color: 'var(--violet)' },
+        { key: 'crc', label: 'CRC32 Hash', color: 'var(--vermilion)' },
+        { key: 'dmr', label: 'DMR Replica', color: 'var(--magenta)' }
+      ],
+      items: [
+        { label: 'Detect', xLines: ['All-6 Fault', 'Detection'], ns3: 100.0, crc: 41.7, dmr: 41.7, highlight: true },
+        { label: 'NoLeak', xLines: ['Zero Silent', 'Leaks'], ns3: 100.0, crc: 41.7, dmr: 41.7, highlight: true },
+        { label: 'Repair', xLines: ['In-Page', 'Repair'], ns3: 100.0, crc: 0.0, dmr: 0.0, highlight: true },
+        { label: 'HBM', xLines: ['HBM Eff.', '(100−OH)'], ns3: 98.0, crc: 99.9, dmr: 0.0, sub: '1.96% OH vs DMR 100% OH' },
+        { label: 'Radix', xLines: ['Radix 8-T', 'Isolation'], ns3: 100.0, crc: 0.0, dmr: 0.0 }
+      ]
+    });
+    const elPool = document.getElementById('kvPool'), elNodes = document.getElementById('kvNodes'), elPos = document.getElementById('kvPos');
+    function updateKvCalc() {
+      const pool = parseInt(elPool.value, 10), nodes = parseInt(elNodes.value, 10), pos = parseInt(elPos.value, 10);
+      document.getElementById('kvPoolVal').textContent = `${pool} GB`;
+      document.getElementById('kvNodesVal').textContent = `${nodes} GPUs`;
+      document.getElementById('kvPosVal').textContent = `Page ${pos} / 16 (${Math.round((pos / 16) * 100)}%)`;
+      const totalKvGb = pool * nodes;
+      const ns3Gb = totalKvGb * 0.01959;
+      const dmrTb = totalKvGb / 1000;
+      const rbX = 16 / (16 - pos);
+      document.getElementById('kvOutNs3').textContent = ns3Gb >= 1000 ? `${(ns3Gb / 1000).toFixed(2)} TB` : `${Math.round(ns3Gb)} GB`;
+      document.getElementById('kvOutDmr').textContent = dmrTb >= 1 ? `${dmrTb.toFixed(2)} TB` : `${Math.round(totalKvGb)} GB`;
+      document.getElementById('kvOutRb').textContent = `${rbX.toFixed(1)}×`;
+    }
+    [elPool, elNodes, elPos].forEach(i => i.addEventListener('input', updateKvCalc));
+    updateKvCalc();
+    renderFigureCaption('cap06', { fig: 'FIG. 06', caption: 'Comparative protection metrics and HBM efficiency on Qwen2.5-7B (KV07).', cols: [{ label: 'Metric', num: false }, { label: 'Shield KV', num: true }, { label: 'CRC32', num: true }, { label: 'DMR', num: true }], getRows: () => [['All-6 Detection', '100%', '41.7%', '41.7%'], ['Zero Silent Leaks', '100%', '41.7%', '41.7%'], ['In-Page Repair', '100%', '0%', '0%'], ['HBM Efficiency', '98.0%', '99.9%', '0.0%']] });
+
+    // §07 12-Case Heatmap
+    const faultNames = [
+      ['F1 · Word Flip (Exponent)', 100, 100, 100, 0, 0, 100, 0, 0],
+      ['F1 · Word Flip (Mantissa)', 100, 100, 100, 0, 0, 100, 0, 0],
+      ['F2 · Token Burst (K Cache)', 100, 100, 100, 0, 0, 100, 0, 0],
+      ['F2 · Token Burst (V Cache)', 100, 100, 100, 0, 0, 100, 0, 0],
+      ['F3 · RoPE Position SDC', 100, 0, 0, 0, 0, 99.9, 0, 0],
+      ['F3 · Wk GEMM Write SDC', 100, 0, 0, 0, 0, 99.9, 0, 0],
+      ['F3 · Wv GEMM Write SDC', 100, 0, 0, 0, 0, 99.9, 0, 0],
+      ['F4 · Attention QK SDC', 100, 0, 0, 0, 0, 99.9, 0, 0],
+      ['F4 · Attention PV SDC', 100, 0, 0, 0, 0, 99.9, 0, 0],
+      ['F5 · Cross-Tenant Page Swap', 100, 0, 0, 0, 0, 75.0, 0, 0],
+      ['F5 · Cross-Layer Page Swap', 100, 0, 0, 0, 0, 81.3, 0, 0],
+      ['F6 · Multi-Row Catastrophic', 100, 100, 100, 0, 0, 93.8, 0, 0]
+    ];
+    C.renderSortableHeatmap('kvHeatmap', {
+      detect: {
+        title: '12-Case Fault Detection & Zero-Leak Matrix (100 = Caught, 0 = Silent Leak)',
+        rowHeader: 'Injected Fault Case (F1 – F6)',
+        cols: [
+          { label: 'NS³ Shield KV (%)', fmt: v => v.toFixed(0) },
+          { label: 'CRC32 Hash (%)', fmt: v => v.toFixed(0) },
+          { label: 'DMR Replica (%)', fmt: v => v.toFixed(0) },
+          { label: 'GEMM ABFT (%)', fmt: v => v.toFixed(0) },
+          { label: 'Unprotected (%)', fmt: v => v.toFixed(0) }
+        ],
+        rows: faultNames.map(f => ({ label: f[0], vals: [f[1], f[2], f[3], f[4], f[5]], sub: f[2] === 0 ? 'CRC32 & DMR 100% blind — silent corruption leaked!' : 'Shield KV repairs F1–F2 in-page with 0 recomputed tokens' }))
+      },
+      recomp: {
+        title: 'Context Tokens Preserved Without Recomputation (%)',
+        rowHeader: 'Injected Fault Case (F1 – F6)',
+        cols: [
+          { label: 'NS³ Preserved (%)', fmt: v => v.toFixed(1) },
+          { label: 'CRC32 Preserved (%)', fmt: v => v.toFixed(1) },
+          { label: 'DMR Preserved (%)', fmt: v => v.toFixed(1) }
+        ],
+        rows: faultNames.map(f => ({ label: f[0], vals: [f[6], f[7], f[8]], sub: '100% = 0 tokens recomputed; 0% = full restart or silent leak' }))
+      }
+    }, { defaultSuite: 'detect', btnSelector: '[data-hm-suite]', threshInputId: 'kvHmThresh', threshOutId: 'kvHmThreshOut', capId: 'cap07', fig: 'FIG. 07', caption: 'Complete 12-case fault coverage and token preservation across KV01–KV07.' });
+
+    // §08 Live 6-SDC Event Explorer + Waffle
+    const wafApi = C.initWaffleLattice('kvWaffleSvg', 'kvWafNum', 'kvWafSub');
+    const EVENTS = [
+      { id: 'e1', title: 'Live All-6 Summary', tag: '24/24 Exact', pct: 100, sub: '100% · 24/24 exact tokens under 6 sequential mid-generation SDCs', col: 'var(--violet)' },
+      { id: 'e2', title: 'F1 Word Flip (Layer 4)', tag: '1.56 ms GPU Repair', pct: 100, sub: '100% · Exact 0-bit in-page GPU repair (0 tokens recomputed)', col: 'var(--violet)' },
+      { id: 'e3', title: 'F2 512-Col Burst (L12)', tag: '1.58 ms GPU Repair', pct: 100, sub: '100% · Exact 512-column burst repaired in-place in 1.58 ms', col: 'var(--violet)' },
+      { id: 'e4', title: 'F3/F4 Write & Attn SDC', tag: '0.0 ms Deferred Retry', pct: 100, sub: '100% · Zero-sync deferred check caught at L8 & L18; clean step retry', col: 'var(--violet)' },
+      { id: 'e5', title: 'Unprotected Baseline', tag: '7/24 Collapse', pct: 29, sub: '29% · Silent output collapse to "p!!!!!!!!!!!!!!!!!" at token 7', col: 'var(--vermilion)' }
+    ];
+    const evHost = document.getElementById('kvEvents');
+    function pickEv(ev) {
+      evHost.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === ev.id)));
+      wafApi.update(ev.pct, ev.sub, ev.col);
+    }
+    EVENTS.forEach((ev, i) => {
+      const b = el('button', { type: 'button', class: 'preset-card', 'data-id': ev.id, 'aria-pressed': String(i === 0) }, [
+        el('div', { style: 'font-weight:600;font-size:13px;', text: ev.title }),
+        el('div', { class: 'mono-meta', text: ev.tag })
+      ]);
+      b.addEventListener('click', () => pickEv(ev));
+      evHost.appendChild(b);
+    });
+    pickEv(EVENTS[0]);
+
+    // §09 Pareto Scatter
+    C.renderScatterChart('kvScatter', {
+      vram: {
+        title: 'KV07 · Fault Detection Coverage (%) vs. All-In VRAM Overhead (%)',
+        xLabel: 'KV-Cache VRAM Overhead (% — lower is better)', yLabel: 'All-6 Fault Detection Coverage (% — higher is better)',
+        xMin: -4, xMax: 108, yMin: -5, yMax: 108, fmtX: v => `${Math.max(0, Math.round(v))}%`, fmtY: v => `${Math.max(0, Math.round(v))}%`,
+        points: [
+          { x: 1.96, y: 100.0, shape: 'diamond', highlight: true, label: 'NS³ Shield KV 0.2.0', tag: 'NS³ Shield KV (1.96% · 100%)', sub: '0% silent leaks · 0-token F1/F2 repair · 239.7 GB/s' },
+          { x: 0.003, y: 41.7, shape: 'circle', color: 'var(--vermilion)', label: 'CRC32 PageHash', tag: 'CRC32 (0.003% · 41.7%)', sub: 'Misses F3/F4/F5; full restart on F1/F2' },
+          { x: 100.0, y: 41.7, shape: 'square', color: 'var(--magenta)', label: 'DMR ReplicatedKV', tag: 'DMR (+100% VRAM · 41.7%)', sub: '51× higher HBM cost; still misses F3/F4/F5' },
+          { x: 0.0, y: 0.0, shape: 'triangle', color: 'var(--ink-2)', label: 'Unprotected / GEMM-ABFT', tag: 'Unprotected / ABFT (0%)', sub: '100% silent corruption on KV-resident faults' }
+        ]
+      },
+      scan: {
+        title: 'KV07 PartB · Triton HBM Scan Latency vs. KV Payload Size (NVIDIA L4)',
+        xLabel: 'Total KV Payload Scanned (MB across 28 layers)', yLabel: 'Triton GPU Scan Latency (ms)',
+        xMin: 0, xMax: 250, yMin: 0, yMax: 1.2, fmtX: v => `${Math.round(v)} MB`, fmtY: v => `${v.toFixed(2)} ms`,
+        points: [
+          { x: 56, y: 0.300, shape: 'diamond', highlight: true, label: '1K Context (448 blks)', tag: '1K · 0.30 ms (195.6 GB/s)', sub: '56 MB scanned across 28 layers' },
+          { x: 112, y: 0.607, shape: 'diamond', highlight: true, label: '2K Context (896 blks)', tag: '2K · 0.61 ms (193.5 GB/s)', sub: '112 MB scanned across 28 layers' },
+          { x: 224, y: 0.980, shape: 'diamond', highlight: true, label: '4K Context (1792 blks)', tag: '4K · 0.98 ms (239.7 GB/s)', sub: '80% of physical L4 HBM peak bandwidth' }
+        ]
+      }
+    }, { defaultKey: 'vram', btnSelector: '[data-scat-mode]', capId: 'cap09', fig: 'FIG. 09', caption: 'Protection coverage vs HBM overhead Pareto and sub-millisecond Triton scan scaling.' });
+
+    // §10 Closing Bars, Receipts & Master Ledger
+    const closeBars = renderRotatedBars(document.getElementById('kvClosingBars'), {
+      labels: ['All-6 Detect', 'VRAM vs DMR', 'L4 HBM BW'],
+      colors: ['var(--violet)', 'var(--vermilion)', 'var(--magenta)'],
+      onColors: ['var(--on-violet)', 'var(--on-vermilion)', 'var(--on-magenta)'],
+      values: [100, 98, 80]
+    }, { maxVal: 100 });
+    renderFigureCaption('cap10', { fig: 'FIG. 10', caption: 'Summary Shield KV 0.2.0 qualification scores from KV07.', cols: [{ label: 'Metric', num: false }, { label: 'Score', num: true }], getRows: () => [['All-6 Fault Detection', '100%'], ['VRAM Saved vs DMR', '98.04% (1.96% OH)'], ['L4 Peak HBM Utilized', '80.0% (239.7 GB/s)']] });
+
+    C.renderReceiptsTable('kvReceipts', [
+      { id: 'KV07 (v0.2.0)', hw: 'NVIDIA L4 · Qwen2.5-7B + Triton + vLLM/TRT-LLM 5D', summary: '12/12 + 6/6 live SDC, 1.96% VRAM, 239.7 GB/s, 16× rollback, 9.97× decode speedup', sha256: KV07_SHA, scheme: 'Ed25519' },
+      { id: 'KV06 (v0.1rc1)', hw: 'NVIDIA L4 · TinyLlama-1.1B GPU Baseline', summary: 'Clean GPU profiles (512 & 1024 ctx, B=32/64), 0 clean FP, 1.000 Top-1 agreement', sha256: KV06_SHA, scheme: 'Ed25519' },
+      { id: 'KV01–KV05 (CPU)', hw: 'CPU · SmolLM2-135M & Pythia-160M', summary: '100/100 stress (0 leaks, 1.56 ms repair), 12/12 per-model matrix, 8-tenant Radix', sha256: KV01_SHA, scheme: 'Ed25519' }
+    ]);
+
+    const ledgerRows = [
+      { title: 'KV07 PartC · Qwen2.5-7B 12-Case Fault Matrix (F1–F6)', group: 'KV07 7.61B', groupKey: 'kv07', hw: 'NVIDIA L4', metricA: '12 / 12 (100%)', metricB: 'CRC32/DMR 5/12 (41.7%)', scorePct: 100.0, detail: '0% silent leaks · 0-token GPU repair on F1–F2', proof: KV07_SHA, highlight: true },
+      { title: 'KV07 PartC · Qwen2.5-7B Live 24-Token 6-SDC Decode', group: 'KV07 7.61B', groupKey: 'kv07', hw: 'NVIDIA L4', metricA: '24 / 24 Exact', metricB: 'Unprotected 7/24 collapse', scorePct: 100.0, detail: '1.56 ms F1 & 1.58 ms F2 exact GPU repair mid-generation', proof: KV07_SHA, highlight: true },
+      { title: 'KV07 PartC · Qwen2.5-7B HBM Overhead & 16-Page Rollback', group: 'KV07 7.61B', groupKey: 'kv07', hw: 'NVIDIA L4', metricA: '1.96% VRAM', metricB: '51× < DMR · 16× Rollback', scorePct: 98.0, detail: '353.1 ms vs CRC32 1,289.9 ms (3.65× CUDA wall speedup)', proof: KV07_SHA, highlight: true },
+      { title: 'KV07 PartC · 8-Tenant RadixAttention Prefix Quarantine', group: 'KV07 7.61B', groupKey: 'kv07', hw: 'NVIDIA L4', metricA: '0 Leaks (8/8)', metricB: '7/7 Siblings Quarantined', scorePct: 100.0, detail: 'Zero cross-tenant contamination under shared-prefix F6', proof: KV07_SHA },
+      { title: 'KV07 PartB · Triton HBM Scan (1K / 2K / 4K Context)', group: 'KV07 Triton', groupKey: 'triton', hw: 'NVIDIA L4', metricA: '239.7 GB/s', metricB: '0.30 / 0.61 / 0.98 ms', scorePct: 80.0, detail: '80% of physical L4 peak HBM bandwidth (1,792 blocks)', proof: KV07_SHA, highlight: true },
+      { title: 'KV07 PartB · Native vLLM & TRT-LLM 5D Paged Adapters', group: 'KV07 Triton', groupKey: 'triton', hw: 'NVIDIA L4', metricA: '1.569% Parity', metricB: '5.46 ms F2 Exact Repair', scorePct: 98.4, detail: 'F5 swap caught & F6 quarantined on native 5D tensor layouts', proof: KV07_SHA },
+      { title: 'KV07 PartA · v0.2 Triton vs v0.1 Legacy Decode Speedup', group: 'KV07 Triton', groupKey: 'triton', hw: 'NVIDIA L4', metricA: '9.97× Faster', metricB: '94.9 vs 945.9 ms/tok (1K)', scorePct: 90.0, detail: '0 clean FP · 1.000 Top-1 agreement · KL 9.7e-7 nats', proof: KV07_SHA },
+      { title: 'KV06 · TinyLlama-1.1B Clean GPU Qualification', group: 'KV06 1B L4', groupKey: 'kv06', hw: 'NVIDIA L4', metricA: '0 Clean FP', metricB: '1.000 Top-1 · 3.93% OH', scorePct: 96.1, detail: 'Ctx 512/1024, B=32/64 · KL 1.07e-6 nats', proof: KV06_SHA },
+      { title: 'KV02 · 100-Trial Randomized Stress Qualification', group: 'KV01–KV05 CPU', groupKey: 'cpu', hw: 'CPU', metricA: '100 / 100', metricB: '0 Leaks · 1.56 ms Repair', scorePct: 100.0, detail: '30/30 bounded exact in-page repairs · 100/100 top-1 exact', proof: KV01_SHA },
+      { title: 'KV01–KV03 · SmolLM2-135M & Pythia-160M Full Matrix', group: 'KV01–KV05 CPU', groupKey: 'cpu', hw: 'CPU', metricA: '24 / 24 Caught', metricB: '10× Rollback (32 vs 320)', scorePct: 100.0, detail: '117.66-bit binding orbit entropy · 0 clean FP across both archs', proof: KV01_SHA }
+    ];
+    C.renderMasterLedger({
+      hostId: 'kvLedger', filterId: 'kvLedgerFilters', searchId: 'kvLedgerSearch', countId: 'kvLedgerCount', csvBtnId: 'kvCsvBtn',
+      csvName: 'ns3-shield-kv-verified-ledger.csv', rows: ledgerRows,
+      filters: [{ id: 'all', label: 'All (10)' }, { id: 'kv07', label: 'KV07 7.61B' }, { id: 'triton', label: 'Triton & 5D' }, { id: 'kv06', label: 'KV06 1B' }, { id: 'cpu', label: 'KV01–05 CPU' }]
+    });
+
+    initReveal({ s01: () => matApi.reveal(), s02: () => stackApi.reveal(), s03: () => dumbApi.reveal(), s04: () => sigBars.reveal(), s10: () => closeBars.reveal() });
+    initScrollLoop(trajApi.onScroll);
+  })();
+  </script>
+</body>
+</html>
